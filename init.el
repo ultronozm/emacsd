@@ -6206,11 +6206,39 @@ numbered variant \"equation\"."
            (path (and dir (expand-file-name "common.tex" dir))))
       (when (and path (file-readable-p path))
         path)))
-  (defun czm-setup-tex-file-experimental ()
-    "Experimental command-based replacement for `czm-setup-tex-file'."
+  (defconst my/latex-paper-template
+    "\\documentclass[reqno]{amsart} \\input{common.tex}
+
+\\begin{document}
+
+<+++>
+
+\\bibliography{refs}{} \\bibliographystyle{plain}
+\\end{document}
+"
+    "Template for a math paper using common.tex.")
+  (defun my/insert-latex-template (template)
+    "Insert TEMPLATE and initialize its dynexp placeholders and folding."
+    (require 'dynexp)
+    (let ((last-abbrev-location (point))
+          (last-abbrev nil))
+      (insert template)
+      (dynexp-fold)))
+  (defvar my/latex-templates
+    '(("Math paper" . czm-setup-tex-file-experimental)
+      ("Empty" . ignore))
+    "LaTeX template names and commands that insert them.
+Additional templates can be registered in init-personal.el.")
+  (defun my/auto-insert-latex ()
+    "Choose and set up a new LaTeX document, defaulting to a math paper."
     (interactive)
-    (insert "ltx")
-    (call-interactively #'dynexp-space)
+    (let ((choice (completing-read "LaTeX template: " my/latex-templates
+                                   nil t nil nil "Math paper")))
+      (funcall (cdr (assoc choice my/latex-templates)))))
+  (defun czm-setup-tex-file-experimental ()
+    "Insert a math paper and set up outline navigation and previews."
+    (interactive)
+    (my/insert-latex-template my/latex-paper-template)
     (save-buffer)
     (call-interactively #'outline-previous-heading)
     (call-interactively #'foldout-zoom-subtree)
@@ -6234,10 +6262,9 @@ numbered variant \"equation\"."
        (abbreviate-file-name
         (or (file-name-directory (or buffer-file-name default-directory))
             default-directory)))))
-  (defalias 'czm-setup-tex-file
-    (kmacro "l t x SPC s-s C-c o p z C-n C-n C-c C-p C-a C-c C-p C-f"))
+  (defalias 'czm-setup-tex-file #'czm-setup-tex-file-experimental)
   (add-to-list 'auto-insert-alist
-               '("\\.tex\\'" . czm-setup-tex-file-experimental))
+               '("\\.tex\\'" . my/auto-insert-latex))
   (setopt preview-auto-chars-above 1200)
   (setopt preview-auto-chars-below 1800)
   (setopt preview-auto-interval 0.3))
