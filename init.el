@@ -3733,7 +3733,19 @@ The content is escaped to prevent org syntax interpretation."
   (setopt org-hide-emphasis-markers t)
   (setopt org-agenda-custom-commands
           (append
-           '(("n" "Agenda and all TODOs"
+           '(("f" "Today and active work"
+              ((agenda "" ((org-agenda-span 1)
+                           (org-agenda-start-with-log-mode nil)
+                           (org-agenda-use-time-grid nil)
+                           (org-agenda-skip-scheduled-if-deadline-is-shown t)
+                           (org-agenda-start-day nil)
+                           (org-agenda-start-on-weekday nil)
+                           (org-agenda-overriding-header "Today and due reminders")))
+               (tags "active"
+                     ((org-agenda-files (list (my-doit-file "todo.org")))
+                      (org-agenda-overriding-header "Current projects — choose at most three actions"))))
+              ((org-agenda-start-with-log-mode nil)))
+             ("n" "Agenda and all TODOs"
               ((agenda "")
                (todo "TODO")
                (tags "CLOSED>=\"<today>\""
