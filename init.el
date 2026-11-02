@@ -178,11 +178,39 @@ Pushes a mark at the starting position."
                         (cons 'transient root))))
       (project-find-file-in nil (list root) project))))
 
-(defun czm-create-scratch-file (dir extension &optional setup-fn)
+(defun my-slugify (string)
+  "Convert STRING to a slug, omitting common short words.
+Treat runs of whitespace and dashes as a single separator."
+  (let* ((words
+          (split-string
+           (downcase
+            (replace-regexp-in-string
+             "[^[:alnum:][:space:]-]" "" string))
+           "[[:space:]-]+" t))
+         (filtered
+          (seq-remove
+           (lambda (word)
+             (member word '("a" "an" "the" "and" "or" "of"
+                            "in" "on" "at" "to" "for" "by")))
+           words)))
+    (string-join (or filtered words) "-")))
+
+(defun my-slugify-region (beg end)
+  "Replace the region from BEG to END with a slug."
+  (interactive "*r")
+  (let ((slug (my-slugify
+               (buffer-substring-no-properties beg end))))
+    (delete-region beg end)
+    (goto-char beg)
+    (insert slug)))
+
+(defun czm-create-scratch-file (dir extension &optional setup-fn name)
   "Create a new temporary file in DIR with EXTENSION.
-Optionally run SETUP-FN after creating the file."
+Optionally run SETUP-FN after creating the file.
+Use NAME in the filename instead of \"scratch\" when non-nil."
   (let* ((dir (file-name-as-directory dir))
-         (filename (format-time-string (concat "%Y%m%dT%H%M%S--scratch." extension)))
+         (filename (concat (format-time-string "%Y%m%dT%H%M%S--")
+                           (or name "scratch") "." extension))
          (filepath (expand-file-name filename dir)))
     (unless (file-directory-p dir)
       (make-directory dir t))
@@ -190,20 +218,53 @@ Optionally run SETUP-FN after creating the file."
     (save-buffer)
     (when setup-fn (funcall setup-fn))))
 
-(defun czm-create-scratch-org ()
-  "Create new scratch org buffer."
-  (interactive)
-  (czm-create-scratch-file my-scratch-org-dir "org"))
+(defun czm-create-scratch-org (&optional prefix)
+  "Create new scratch org buffer.
+With PREFIX, prompt for a title and use its slug in the filename."
+  (interactive "P")
+  (let ((title (and prefix (read-string "Title: "))))
+    (czm-create-scratch-file
+     my-scratch-org-dir "org"
+     (when title
+       (lambda ()
+         (goto-char (point-min))
+         (insert "#+title: " title "\n\n")
+         (save-buffer)))
+     (and title (my-slugify title)))))
 
-(defun czm-create-scratch-markdown ()
-  "Create new scratch markdown buffer."
-  (interactive)
-  (czm-create-scratch-file my-scratch-markdown-dir "md"))
+(defun czm-create-scratch-markdown (&optional prefix)
+  "Create new scratch markdown buffer.
+With PREFIX, prompt for a title and use its slug in the filename."
+  (interactive "P")
+  (let ((title (and prefix (read-string "Title: "))))
+    (czm-create-scratch-file
+     my-scratch-markdown-dir "md"
+     (when title
+       (lambda ()
+         (goto-char (point-min))
+         (insert "# " title "\n\n")
+         (save-buffer)))
+     (and title (my-slugify title)))))
 
-(defun czm-create-scratch-tex ()
-  "Create new scratch LaTeX buffer."
-  (interactive)
-  (czm-create-scratch-file my-scratch-tex-dir "tex"))
+(defun czm-create-scratch-tex (&optional prefix)
+  "Create new scratch LaTeX buffer.
+With PREFIX, prompt for a title, add it and a \\maketitle command to
+the document, and use `my-slugify' of the title in the filename."
+  (interactive "P")
+  (let ((title (and prefix (read-string "Title: "))))
+    (czm-create-scratch-file
+     my-scratch-tex-dir "tex"
+     (when title
+       (lambda ()
+         (save-excursion
+           (goto-char (point-min))
+           (search-forward "\\begin{document}")
+           (beginning-of-line)
+           (insert "\\title{" title "}\n")
+           (forward-line 1)
+           (insert "\\maketitle\n"))
+         (save-buffer)))
+     (and title (my-slugify title)))))
 
 (defun czm-create-scratch-sage ()
   "Create new scratch sage file."
