@@ -2520,6 +2520,7 @@ back to `exec-path-from-shell-getenv' from local buffers."
   :hook
   (lean4-mode . corfu-mode)
   (emacs-lisp-mode . corfu-mode)
+  (message-mode . corfu-mode)
   (eval-expression-minibuffer-setup . corfu-mode)
   :config
   (setq
