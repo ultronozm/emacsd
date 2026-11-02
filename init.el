@@ -5885,7 +5885,8 @@ numbered variant \"equation\"."
                    ,czm-tex-pythontex-environments)
                   (("♣" . "♣") ("results" "results*"))
                   ((TeX-fold-format-theorem-environment . "◼")
-                   ("idea" "solution" "quote"))))
+                   ("idea" "solution" "quote"
+                    "writingtask"))))
     (add-to-list 'TeX-fold-begin-end-spec-list item))
   ;; (dolist (item (list #'TeX-fold-quotes #'TeX-fold-dashes))
   ;;   (add-to-list 'TeX-fold-region-functions item))
