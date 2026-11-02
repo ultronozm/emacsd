@@ -4729,7 +4729,9 @@ Signal an error when `my-agent-shell-transcripts-dir' is unset."
 (defun my/agent-shell-mode-hook ()
   (my/set-TeX-master-preview)
   (setq-local preview-tailor-local-multiplier 0.8)
-  (my/agent-shell-stabilize-display))
+  (setopt-local scroll-conservatively 999)
+  (my/agent-shell-stabilize-display)
+  (setq-local search-invisible nil))
 
 (defun my/agent-shell-insert-org-timestamp ()
   "Insert an Org timestamp with time at point."
