@@ -1190,6 +1190,7 @@ positions you navigated to during the Ediff session."
 (with-eval-after-load 'info
   (let ((directory "/Library/TeX/Root/texmf-dist/doc/info"))
     (when (file-directory-p directory)
+      (info-initialize)
       (add-to-list 'Info-directory-list directory))))
 
 (use-package doc-view
