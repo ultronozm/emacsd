@@ -4951,6 +4951,14 @@ instead of toggling."
                  :inherit nil)
   :defer t)
 
+;;;;; desktop
+
+(use-package agent-shell-desktop
+  :ensure (:host github :repo "timfel/agent-shell-desktop.el")
+  :after (agent-shell desktop)
+  :config
+  (agent-shell-desktop-mode 1))
+
 ;;;; codex CLI wrapper
 
 (defvar codex-exec-command-history nil
