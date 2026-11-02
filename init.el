@@ -3571,11 +3571,11 @@ before rendering whenever epdfinfo has lost them."
   (my/maybe-set-preview-master-local))
 
 (defun my/org-schedule-and-refile ()
-  "Schedule the current heading and refile it to the Scheduled node."
+  "Schedule the current heading and refile it to the Work node."
   (interactive)
   (call-interactively #'org-schedule)
   (let* ((org-refile-target-verify-function
-          (lambda () (string= (nth 4 (org-heading-components)) "Scheduled")))
+          (lambda () (string= (nth 4 (org-heading-components)) "Work")))
          (rfloc (car (org-refile-get-targets))))
     (when rfloc
       (org-refile nil nil rfloc))))
