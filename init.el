@@ -993,6 +993,12 @@ use the absolute path instead."
                (display-buffer-reuse-window display-buffer-below-selected)
                (window-height . 0.3)))
 
+;; Keep TeX help visible when AUCTeX returns to the error location.
+(add-to-list 'display-buffer-alist
+             '("\\`\\*TeX Help\\*\\'"
+               (display-buffer-reuse-window display-buffer-below-selected)
+               (window-height . 0.3)))
+
 ;; Detect if a Help buffer is being displayed for
 ;; `what-cursor-position' and, if so, display it in a side window on
 ;; the right instead of the default behavior.
