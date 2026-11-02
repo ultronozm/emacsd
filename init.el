@@ -6047,20 +6047,20 @@ numbered variant \"equation\"."
       (advice-add fn :around #'my/auctex-preview-sanitize-overlay-advice)))
   (defconst my/auctex-preview--mouse-commands
     '(mwheel-scroll mac-mwheel-scroll pixel-scroll-precision
-      pixel-scroll-start-momentum pixel-scroll-interpolate-down
-      pixel-scroll-interpolate-up mouse-set-point mouse-drag-region
-      mouse-save-then-kill scroll-bar-toolkit-scroll
-      scroll-bar-scroll-down scroll-bar-scroll-up)
+                    pixel-scroll-start-momentum pixel-scroll-interpolate-down
+                    pixel-scroll-interpolate-up mouse-set-point mouse-drag-region
+                    mouse-save-then-kill scroll-bar-toolkit-scroll
+                    scroll-bar-scroll-down scroll-bar-scroll-up)
     "Mouse commands that should not reveal AUCTeX previews or folds.")
   (defconst my/auctex-preview--scroll-commands
     '(mwheel-scroll mac-mwheel-scroll pixel-scroll-precision
-      pixel-scroll-start-momentum pixel-scroll-interpolate-down
-      pixel-scroll-interpolate-up scroll-bar-toolkit-scroll
-      scroll-bar-scroll-down scroll-bar-scroll-up)
+                    pixel-scroll-start-momentum pixel-scroll-interpolate-down
+                    pixel-scroll-interpolate-up scroll-bar-toolkit-scroll
+                    scroll-bar-scroll-down scroll-bar-scroll-up)
     "Mouse scrolling commands after which TeX point should follow the view.")
   (defconst my/auctex-preview--mouse-events
     '(wheel-up wheel-down wheel-left wheel-right touch-end
-      mouse-1 mouse-2 mouse-3 mouse-4 mouse-5 mouse-6 mouse-7)
+               mouse-1 mouse-2 mouse-3 mouse-4 mouse-5 mouse-6 mouse-7)
     "Mouse event basic types that should not reveal AUCTeX previews or folds.")
   (defconst my/auctex-preview--scroll-events
     '(wheel-up wheel-down wheel-left wheel-right touch-end)
