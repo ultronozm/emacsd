@@ -4556,7 +4556,7 @@ Signal an error when `my-agent-shell-transcripts-dir' is unset."
 (defun my/agent-shell-transcript-file-path-function ()
   "Generate a file path for saving agent shell transcripts."
   (expand-file-name
-   (format "%s--transcript%s.txt"
+   (format "%s--transcript%s.md"
            (format-time-string "%Y%m%dT%H%M%S")
            (concat
             (when-let* ((proj (project-current))
