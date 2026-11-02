@@ -3984,6 +3984,7 @@ enters `lisp-interaction-mode' right after startup, so a bare
   (add-to-list 'copilot-indentation-alist '(lean4-mode 2))
   (with-eval-after-load 'copilot-nes
     (keymap-unset copilot-nes-mode-map "TAB")
+    (keymap-unset copilot-nes-mode-map "C-TAB")
     (keymap-unset copilot-nes-mode-map "<tab>")
     (keymap-set copilot-nes-mode-map "C-c c" #'copilot-nes-accept)
     (keymap-set copilot-nes-mode-map "C-c k" #'copilot-nes-dismiss))
@@ -3994,6 +3995,12 @@ enters `lisp-interaction-mode' right after startup, so a bare
         ("H-x" . copilot-mode)
         ("§" . copilot-accept-completion))
   (:map copilot-completion-map
+        ("TAB" . nil)
+        ("<tab>" . nil)
+        ("C-TAB" . nil)
+        ("C-<tab>" . nil)
+        ("M-p" . nil)
+        ("M-n" . nil)
         ("§" . copilot-accept-completion)
         ("M-§" . copilot-accept-completion-by-word)
         ("C-§" . copilot-accept-completion-by-line)
