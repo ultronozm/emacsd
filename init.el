@@ -4779,6 +4779,7 @@ Signal an error when `my-agent-shell-transcripts-dir' is unset."
   :config
   (require 'agent-shell-opencode)
   (setopt agent-shell-session-strategy 'prompt)
+  (setopt agent-shell-session-restore-verbosity 'first-last)
   (setopt agent-shell-openai-authentication
           (agent-shell-openai-make-authentication :login t))
   (setopt agent-shell-file-completion-enabled nil)
