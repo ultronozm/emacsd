@@ -5646,6 +5646,8 @@ complete document rather than just a previewed region."
             :files ("*.el" "doc/*.info*" "doc/dir" "etc" "images" "latex" "style"))
   ;; :demand                             ; otherwise, madness ensues.
   :config
+  ;; AUCTeX skips this default if M-RET is bound when its map is built.
+  (define-key LaTeX-mode-map (kbd "M-RET") #'LaTeX-insert-item)
   (setopt preview-image-type 'dvi*)
   (setq TeX-data-directory (expand-file-name "elpaca/builds/auctex" user-emacs-directory))
   (setq TeX-lisp-directory TeX-data-directory)
