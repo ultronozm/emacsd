@@ -5333,6 +5333,11 @@ Intended for `log-edit-hook', after `log-edit-insert-message-template'."
         (unless (string-empty-p body)
           (insert body "\n"))))))
 
+;; VC uses Git plumbing commands, which need explicit text conversion.
+;; The gpg driver and per-file attributes are documented in dotfiles/docs/gpg-diffs.md.
+(with-eval-after-load 'vc-git
+  (setq vc-git-diff-switches '("--textconv")))
+
 (use-package czm-vc
   :ensure (:host github :repo "ultronozm/czm-vc.el"
                  :depth nil)
