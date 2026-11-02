@@ -5449,7 +5449,8 @@ Intended for `log-edit-hook', after `log-edit-insert-message-template'."
   :ensure nil
   :bind
   (:map git-commit-mode-map
-        ("C-c C-l" . magit-generate-changelog)))
+        ("C-c C-l" . magit-generate-changelog)
+        ("C-c C-r" . llm-vc-commit-generate-message)))
 
 (use-package-full llm-vc-commit
   :repo-scan
