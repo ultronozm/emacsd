@@ -1054,9 +1054,24 @@ use the absolute path instead."
 (with-eval-after-load 'dired
   (setcdr dired-jump-map nil))
 
+(defvar my-project-compile-histories (make-hash-table :test #'equal))
+
+(defun my-project-compile ()
+  "Compile with command history specific to the current project."
+  (interactive)
+  (let* ((root (project-root (project-current t)))
+         (compile-history (gethash root my-project-compile-histories))
+         (compile-command (or (car compile-history) compile-command)))
+    (unwind-protect
+        (call-interactively #'project-compile)
+      (puthash root compile-history my-project-compile-histories))))
+
 (with-eval-after-load 'project
   (setopt project-vc-extra-root-markers '(".project"))
-  (add-to-list 'project-switch-commands '(project-shell "Shell")))
+  (setopt project-compilation-buffer-name-function
+          #'project-prefixed-buffer-name)
+  (add-to-list 'project-switch-commands '(project-shell "Shell"))
+  (define-key project-prefix-map "c" #'my-project-compile))
 
 (bind-keys
  :package foldout
