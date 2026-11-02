@@ -5466,7 +5466,7 @@ Intended for `log-edit-hook', after `log-edit-insert-message-template'."
   (setq llm-vc-commit-model
         (make-llm-claude
          :key (my/getenv "ANTHROPIC_KEY")
-         :chat-model "claude-sonnet-5")))
+         :chat-model "claude-sonnet-5-5")))
 
 (defun my/diff-hl-mode-hook ()
   "Enable `diff-hl-margin-mode' in `lean4-mode' buffers."
