@@ -4107,8 +4107,8 @@ enters `lisp-interaction-mode' right after startup, so a bare
             "Claude"
           :stream t
           :key (lambda () (my/getenv "ANTHROPIC_KEY"))
-          :models '(claude-sonnet-4-6)))
-  (setq gptel-model 'claude-sonnet-4-6))
+          :models '(claude-sonnet-5-5)))
+  (setq gptel-model 'claude-sonnet-5-5))
 
 (use-package-full gptel-quick
   :defer 2
