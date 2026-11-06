@@ -5523,52 +5523,13 @@ Used in `repeat-mode'."
   "`" #'TeX-next-error
   "~" #'TeX-previous-error)
 
-(defun my-LaTeX-toggle-numbered ()
-  "Convert math construct at point to \"equation*\".
-If the math construct is already \"equation*\", then toggle with the
-numbered variant \"equation\"."
-  (interactive)
-  (unless (texmathp) (user-error "Not inside math"))
-  (let ((current (car texmathp-why)))
-    (LaTeX-modify-math
-     (pcase current
-       ("equation*" "equation")
-       ("equation" "equation*")
-       (_ "equation*")))))
-
-(defun my-LaTeX-toggle-align ()
-  "Toggle math environment at point between \"equation\" and \"align\"."
-  (interactive)
-  (unless (texmathp) (user-error "Not inside math"))
-  (let ((current (car texmathp-why)))
-    (LaTeX-modify-math
-     (pcase current
-       ("align*" "equation*")
-       ("equation*" "align*")
-       ("align" "equation")
-       ("equation" "align")
-       (_ "align*")))))
-
-(defun my-LaTeX-toggle-multline ()
-  "Toggle math environment at point between \"equation\" and \"multline\"."
-  (interactive)
-  (unless (texmathp) (user-error "Not inside math"))
-  (let ((current (car texmathp-why)))
-    (LaTeX-modify-math
-     (pcase current
-       ("multline*" "equation*")
-       ("equation*" "multline*")
-       ("multline" "equation")
-       ("equation" "multline")
-       (_ "multline*")))))
-
 (defvar-keymap my-LaTeX-math-map
   :doc "Math conversion/toggle commands for LaTeX."
   :prefix t
   "c" #'latex-math-from-calc
-  "n" #'my-LaTeX-toggle-numbered
-  "a" #'my-LaTeX-toggle-align
-  "m" #'my-LaTeX-toggle-multline)
+  "n" #'czm-tex-edit-toggle-numbered
+  "a" #'czm-tex-edit-toggle-align
+  "m" #'czm-tex-edit-toggle-multline)
 
 (defun czm-copy-standard-tex-files ()
   "Copy standard TeX files to the current directory."
@@ -5732,6 +5693,9 @@ numbered variant \"equation\"."
               ("TAB" . dynexp-next)))
 
 (use-package-full czm-tex-edit
+  :commands (czm-tex-edit-toggle-numbered
+             czm-tex-edit-toggle-align
+             czm-tex-edit-toggle-multline)
   :repo-scan
   :ensure (:host github :repo "ultronozm/czm-tex-edit.el" :depth nil
                  :inherit nil)
