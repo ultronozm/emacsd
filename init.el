@@ -3058,38 +3058,6 @@ them at the first newline."
   (add-to-list 'attrap-flymake-backends-alist
                '(eglot-flymake-backend . attrap-python-fixer)))
 
-(defun my/treesit-auto-enable-current-buffer ()
-  "Install and activate the tree-sitter mode for the current buffer."
-  (interactive)
-  (require 'treesit-auto)
-  (let* ((treesit-language-source-alist (treesit-auto--build-treesit-source-alist))
-         (recipe (or (treesit-auto--get-mode-recipe)
-                     (treesit-auto--get-buffer-recipe)))
-         (lang (and recipe (treesit-auto-recipe-lang recipe)))
-         (ts-mode (and recipe (treesit-auto-recipe-ts-mode recipe))))
-    (unless recipe
-      (user-error "No treesit-auto recipe for %s" major-mode))
-    (dolist (req-lang (ensure-list (treesit-auto-recipe-requires recipe)))
-      (unless (treesit-ready-p req-lang t)
-        (treesit-auto--prompt-to-install-package req-lang)))
-    (unless (treesit-ready-p lang t)
-      (treesit-auto--prompt-to-install-package lang))
-    (treesit-auto-add-to-auto-mode-alist (list lang))
-    (unless (fboundp ts-mode)
-      (user-error "Mode not available: %S" ts-mode))
-    (funcall ts-mode)))
-
-(use-package treesit-auto
-  :defer t
-  :custom
-  (treesit-auto-install 'prompt)
-  (treesit-auto-langs
-   '(awk bash bibtex blueprint c-sharp clojure cmake commonlisp css dart
-         dockerfile elixir glsl go gomod heex html janet java javascript
-         json julia kotlin latex lua magik make markdown nix nu org perl
-         proto python r ruby rust scala sql surface toml tsx typescript
-         typst verilog vhdl vue wast wat wgsl yaml)))
-
 (use-package eglot
   :ensure nil
   :bind
@@ -4996,16 +4964,13 @@ instead of toggling."
   ;; (add-to-list 'major-mode-remap-alist '(c++-mode . c++-ts-mode))
   ;; (add-to-list 'major-mode-remap-alist '(c-or-c++-mode . c-or-c++-ts-mode))
   :config
-  (require 'treesit-auto)
   (setq c-ts-mode-indent-offset 2)
   (setq c-ts-mode-indent-style #'my--c-ts-indent-style))
 
 (use-package-full cmake-ts-mode
   :ensure nil
   :defer t
-  :mode ("CMakeLists\\.txt\\'" "\\.cmake\\'")
-  :config
-  (require 'treesit-auto))
+  :mode ("CMakeLists\\.txt\\'" "\\.cmake\\'"))
 
 ;;; calc
 
