@@ -1301,12 +1301,6 @@ With prefix ARG, attach all visible buffers instead."
   (setq-local preview-tailor-local-multiplier 0.6)
   (my/maybe-set-preview-master-local))
 
-(defun my-rmail-refile-and-store-link ()
-  "Refile current message and store an org link to it."
-  (interactive)
-  (rmail-output rmail-default-file)
-  (my-rmail-store-link-to-last-message rmail-default-file))
-
 (defun my-rmail-store-link-to-last-message (file-name)
   "Store an org link to the last message in FILE-NAME."
   (let ((buffer (find-file-noselect file-name)))
@@ -1347,7 +1341,6 @@ This keeps summary navigation commands in the summary window while making
   :bind
   ("C-z r" . rmail)
   (:map rmail-mode-map
-        ("S" . my-rmail-refile-and-store-link)
         ("M-m" . nil))
   :hook (rmail-mode . my-rmail-mode-hook)
   :custom
@@ -1456,12 +1449,6 @@ This keeps summary navigation commands in the summary window while making
   :ensure nil
   :mode ("\\*message\\*-[0-9]\\{8\\}-[0-9]\\{6\\}\\'" . message-mode)
   :config
-  (defun my-mail-message-tab ()
-    "Use `mail-abbrev-insert-alias' in headers, otherwise `message-tab'."
-    (interactive)
-    (if (message-point-in-header-p)
-        (call-interactively #'mail-abbrev-insert-alias)
-      (message-tab)))
   (defvar-keymap my-message-debbugs-cc-minibuffer-map
     :parent minibuffer-local-map
     "TAB" #'mail-abbrev-insert-alias)
@@ -1475,8 +1462,7 @@ This keeps summary navigation commands in the summary window while making
       (message-add-header (format "X-Debbugs-Cc: %s" address))))
   :bind (:map message-mode-map
               ("C-c RET a" . mml-attach-buffer-or-file)
-              ("C-c C-f C-z" . my-message-insert-debbugs-cc)
-              ("TAB" . my-mail-message-tab))
+              ("C-c C-f C-z" . my-message-insert-debbugs-cc))
   :custom
   (message-make-forward-subject-function #'message-forward-subject-fwd))
 
