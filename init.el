@@ -178,32 +178,6 @@ Pushes a mark at the starting position."
                         (cons 'transient root))))
       (project-find-file-in nil (list root) project))))
 
-(defun my-slugify (string)
-  "Convert STRING to a slug, omitting common short words.
-Treat runs of whitespace and dashes as a single separator."
-  (let* ((words
-          (split-string
-           (downcase
-            (replace-regexp-in-string
-             "[^[:alnum:][:space:]-]" "" string))
-           "[[:space:]-]+" t))
-         (filtered
-          (seq-remove
-           (lambda (word)
-             (member word '("a" "an" "the" "and" "or" "of"
-                            "in" "on" "at" "to" "for" "by")))
-           words)))
-    (string-join (or filtered words) "-")))
-
-(defun my-slugify-region (beg end)
-  "Replace the region from BEG to END with a slug."
-  (interactive "*r")
-  (let ((slug (my-slugify
-               (buffer-substring-no-properties beg end))))
-    (delete-region beg end)
-    (goto-char beg)
-    (insert slug)))
-
 (defun czm-create-scratch-file (dir extension &optional setup-fn name)
   "Create a new temporary file in DIR with EXTENSION.
 Optionally run SETUP-FN after creating the file.
@@ -230,7 +204,7 @@ With PREFIX, prompt for a title and use its slug in the filename."
          (goto-char (point-min))
          (insert "#+title: " title "\n\n")
          (save-buffer)))
-     (and title (my-slugify title)))))
+     (and title (czm-misc-slugify title)))))
 
 (defun czm-create-scratch-markdown (&optional prefix)
   "Create new scratch markdown buffer.
@@ -244,12 +218,12 @@ With PREFIX, prompt for a title and use its slug in the filename."
          (goto-char (point-min))
          (insert "# " title "\n\n")
          (save-buffer)))
-     (and title (my-slugify title)))))
+     (and title (czm-misc-slugify title)))))
 
 (defun czm-create-scratch-tex (&optional prefix)
   "Create new scratch LaTeX buffer.
 With PREFIX, prompt for a title, add it and a \\maketitle command to
-the document, and use `my-slugify' of the title in the filename."
+the document, and use `czm-misc-slugify' of the title in the filename."
   (interactive "P")
   (let ((title (and prefix (read-string "Title: "))))
     (czm-create-scratch-file
@@ -264,7 +238,7 @@ the document, and use `my-slugify' of the title in the filename."
            (forward-line 1)
            (insert "\\maketitle\n"))
          (save-buffer)))
-     (and title (my-slugify title)))))
+     (and title (czm-misc-slugify title)))))
 
 (defun czm-create-scratch-sage ()
   "Create new scratch sage file."
@@ -518,63 +492,6 @@ Any prefix ARG →  call `diff-current-kill`.
   (when-let* ((text (gui-get-selection 'CLIPBOARD)))
     (kill-new text)
     (message "Clipboard saved to kill ring")))
-
-(defun my-reload-elisp-dir (dir &optional hard)
-  "Reload all .el files in DIR.
-With prefix arg HARD (\\[universal-argument]), unload features first."
-  (interactive "DDirectory: \nP")
-  (let* ((files (directory-files dir t "\\.el\\'"))
-         ;; Skip dotfiles (.dir-locals.el, .#lock files), generated
-         ;; autoload/loaddefs/package descriptor files, and flymake temps.
-         (files (seq-remove
-                 (lambda (f)
-                   (string-match-p
-                    (rx (or (seq bos (or "." "flymake_"))
-                            (seq (or "-autoloads" "-loaddefs" "-pkg")
-                                 ".el" eos)))
-                    (file-name-nondirectory f)))
-                 files))
-         (features
-          (delete-dups
-           (apply #'append
-                  (mapcar
-                   (lambda (file)
-                     (with-temp-buffer
-                       (insert-file-contents file)
-                       (let (out)
-                         (goto-char (point-min))
-                         (while (re-search-forward "^(provide '\\([^)\n]+\\))" nil t)
-                           (push (intern (match-string 1)) out))
-                         out)))
-                   files)))))
-    (when hard
-      (dolist (feat features)
-        (ignore-errors (unload-feature feat t))))
-    (let ((load-prefer-newer t))
-      (dolist (f files)
-        (load (file-name-sans-extension f) nil 'nomessage)))
-    (message "Reloaded %d files from %s%s"
-             (length files) dir (if hard " (hard)" ""))))
-
-(defun copy-file-name-line-number-at-point (&optional absolute)
-  "Copy the file name and line number at point to the kill ring.
-The format is FILE:LINE, e.g. \"foo.el:42\".
-
-By default, use a project-relative path if the file belongs to a
-project, otherwise a plain file name.  With a prefix argument ABSOLUTE,
-use the absolute path instead."
-  (interactive "P")
-  (let* ((file (or (buffer-file-name)
-                   (user-error "Buffer is not visiting a file")))
-         (line (line-number-at-pos))
-         (name (cond
-                (absolute file)
-                ((and (fboundp 'project-current)
-                      (project-current))
-                 (file-relative-name file (project-root (project-current))))
-                (t (file-name-nondirectory file)))))
-    (kill-new (format "%s:%d" name line))
-    (message "%s:%d" name line)))
 
 ;;; keymaps
 
@@ -2465,6 +2382,9 @@ back to `exec-path-from-shell-getenv' from local buffers."
    ("M-j" . avy-isearch)))
 
 (use-package czm-misc
+  :commands (czm-misc-slugify czm-misc-slugify-region
+             czm-misc-reload-elisp-dir
+             czm-misc-copy-file-name-line-number-at-point)
   :repo-scan
   :ensure (:host github :repo "ultronozm/czm-misc.el"
                  :depth nil
