@@ -4282,149 +4282,12 @@ Skips empty days and diary holidays."
                  :depth nil)
   :defer t)
 
-;;;;; region support
-
-(defcustom my/agent-shell-discuss-text-template
-  (string-join
-   '("Let's discuss this excerpt."
-     ""
-     "File/buffer: %f"
-     "Lines: %b-%e"
-     ""
-     "```"
-     "%x"
-     "```\n\n")
-   "\n")
-  "Template for discuss prompts built from text regions.
-
-The following placeholders are replaced using `format-spec':
-  %f file path (or buffer name)
-  %b start line
-  %e end line
-  %x excerpt text."
-  :type 'string
-  :group 'reader)
-
-(defcustom my/agent-shell-discuss-pdf-template
-  (string-join
-   '("Let's discuss this PDF excerpt."
-     ""
-     "PDF: %f"
-     "Page: %p"
-     ""
-     "```"
-     "%x"
-     "```\n\n")
-   "\n")
-  "Template for discuss prompts built from PDF selections.
-
-The following placeholders are replaced using `format-spec':
-  %f PDF file path (or buffer name)
-  %p page number
-  %x excerpt text."
-  :type 'string
-  :group 'reader)
-
-(defun my/agent-shell--discuss-selection ()
-  "Return active discuss selection metadata, or nil when unavailable."
-  (cond
-   ((and (derived-mode-p 'pdf-view-mode)
-         (fboundp 'pdf-view-active-region-p)
-         (fboundp 'pdf-view-active-region-text)
-         (pdf-view-active-region-p))
-    (list :kind 'pdf
-          :file (when-let* ((file (buffer-file-name)))
-                  (abbreviate-file-name file))
-          :page (if (fboundp 'pdf-view-current-page)
-                    (number-to-string (pdf-view-current-page))
-                  "?")
-          :excerpt (mapconcat #'identity (pdf-view-active-region-text) "\n\n")))
-   ((use-region-p)
-    (let* ((beg (region-beginning))
-           (end (region-end))
-           (line-start (line-number-at-pos beg))
-           (line-end (line-number-at-pos (if (> end beg) (1- end) end))))
-      (list :kind 'text
-            :file (when-let* ((file (buffer-file-name)))
-                    (abbreviate-file-name file))
-            :line-start (number-to-string line-start)
-            :line-end (number-to-string line-end)
-            :excerpt (buffer-substring-no-properties beg end))))
-   (t nil)))
-
-(defun my/agent-shell--format-discuss-prompt (selection)
-  "Build discuss prompt text for SELECTION metadata."
-  (let* ((kind (plist-get selection :kind))
-         (template (if (eq kind 'pdf)
-                       my/agent-shell-discuss-pdf-template
-                     my/agent-shell-discuss-text-template))
-         (file (or (plist-get selection :file)
-                   (buffer-name)))
-         (line-start (or (plist-get selection :line-start) "?"))
-         (line-end (or (plist-get selection :line-end) "?"))
-         (page (or (plist-get selection :page) "?"))
-         (excerpt (or (plist-get selection :excerpt) "")))
-    (format-spec template
-                 `((?f . ,file)
-                   (?b . ,line-start)
-                   (?e . ,line-end)
-                   (?p . ,page)
-                   (?x . ,excerpt)))))
-
-(defun my/agent-shell--start-discuss-with-config (agent-config)
-  "Start AGENT-CONFIG shell and prefill prompt from active selection."
-  (let* ((selection (my/agent-shell--discuss-selection))
-         (prompt (and selection
-                      (my/agent-shell--format-discuss-prompt selection)))
-         (shell-buffer (agent-shell-start :config agent-config)))
-    (when prompt
-      (let ((inserted (agent-shell-insert :text prompt :shell-buffer shell-buffer)))
-        (when-let* ((target-buffer (map-elt inserted :buffer))
-                    ((buffer-live-p target-buffer)))
-          (with-current-buffer target-buffer
-            (let* ((inhibit-read-only t)
-                   (start (map-elt inserted :start))
-                   (end (map-elt inserted :end)))
-              (when (and (integerp start)
-                         (integerp end))
-                (save-excursion
-                  (goto-char start)
-                  (when (looking-at-p "\n\n")
-                    (delete-char 2)
-                    (setq end (- end 2))))
-                (goto-char end)
-                (when-let* ((window (get-buffer-window target-buffer)))
-                  (set-window-point window end))))))))
-    shell-buffer))
-
-(defun my/agent-shell-codex-discuss ()
-  "Start Codex and prefill a discuss prompt from active selection."
-  (interactive)
-  (require 'agent-shell-openai)
-  (my/agent-shell--start-discuss-with-config
-   (agent-shell-openai-make-codex-config)))
-
-(defun my/agent-shell-claude-discuss ()
-  "Start Claude Code and prefill a discuss prompt from active selection."
-  (interactive)
-  (require 'agent-shell-anthropic)
-  (my/agent-shell--start-discuss-with-config
-   (agent-shell-anthropic-make-claude-code-config)))
-
-(defun my/agent-shell-opencode-discuss ()
-  "Start OpenCode and prefill a discuss prompt from active selection."
-  (interactive)
-  (require 'agent-shell-opencode)
-  (my/agent-shell--start-discuss-with-config
-   (agent-shell-opencode-make-agent-config)))
-
-(defun my/agent-shell-opencode-local-discuss ()
+(defun my/agent-shell-opencode-local ()
   "Start OpenCode on a local Ollama model."
   (interactive)
   (require 'agent-shell-opencode)
   (let ((agent-shell-opencode-default-model-id "ollama/gemma4-31b"))
-    (my/agent-shell--start-discuss-with-config
-     (agent-shell-opencode-make-agent-config))))
+    (agent-shell-start :config (agent-shell-opencode-make-agent-config))))
 
 ;;;;; package
 
@@ -4642,20 +4505,20 @@ Signal an error when `my-agent-shell-transcripts-dir' is unset."
         ("C-c t" . my/agent-shell-insert-org-timestamp)
         ("C-c m" . my/agent-shell-yank-fenced-block))
   (:map project-prefix-map
-        ("z x" . my/agent-shell-codex-discuss)
-        ("z c" . my/agent-shell-claude-discuss)
-        ("z o" . my/agent-shell-opencode-discuss)
-        ("z l" . my/agent-shell-opencode-local-discuss))
+        ("z x" . agent-shell-openai-start-codex)
+        ("z c" . agent-shell-anthropic-start-claude-code)
+        ("z o" . agent-shell-opencode-start-agent)
+        ("z l" . my/agent-shell-opencode-local))
   :init
   (with-eval-after-load 'project
     (add-to-list 'project-switch-commands
-                 '(my/agent-shell-codex-discuss "Codex"))
+                 '(agent-shell-openai-start-codex "Codex"))
     (add-to-list 'project-switch-commands
-                 '(my/agent-shell-claude-discuss "Claude"))
+                 '(agent-shell-anthropic-start-claude-code "Claude"))
     (add-to-list 'project-switch-commands
-                 '(my/agent-shell-opencode-discuss "OpenCode"))
+                 '(agent-shell-opencode-start-agent "OpenCode"))
     (add-to-list 'project-switch-commands
-                 '(my/agent-shell-opencode-local-discuss "Local LLM")))
+                 '(my/agent-shell-opencode-local "Local LLM")))
   :commands (agent-shell-openai-start-codex
              agent-shell-anthropic-start-claude-code
              agent-shell-opencode-start-agent)
