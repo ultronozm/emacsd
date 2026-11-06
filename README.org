@@ -21,6 +21,11 @@ Be sure to add your Emacs executable to the PATH environment variable.
 Most of the functionality of my config has been extracted into the following packages.
 
 ** LaTeX editing
+The included =texlike.el= library provides =texlike-mode= for using
+LaTeX abbrevs, =dynexp= and =tex-parens= in another major mode.  Its
+=H-o= binding toggles the integration; disabling it restores the buffer's
+previous abbrev table and minor-mode settings.
+
 - +[[https://github.com/ultronozm/czm-preview.el][czm-preview.el]]+ :: +extensions for preview.el+ (subsumed by AUCTeX 14.0.5+ and =preview-auto=)
 - [[https://github.com/ultronozm/auctex-cont-latexmk.el][auctex-cont-latexmk.el]] :: run latexmk continuously, report errors via flymake
 - [[https://github.com/ultronozm/auctex-label-numbers.el][auctex-label-numbers.el]] :: numbering for LaTeX previews and folds
