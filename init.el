@@ -2856,6 +2856,7 @@ When `switch-to-buffer-obey-display-actions' is non-nil,
   :defer t)
 
 (use-package which-key
+  :ensure nil
   :diminish
   :config
   (which-key-mode))
