@@ -1612,7 +1612,9 @@ When `switch-to-buffer-obey-display-actions' is non-nil,
    ;; ([remap mark-sexp] . easy-mark)
    ))
 
-(use-package wgrep ;; use C-c C-p in embark export following ripgrep
+;; In grep/Embark exports, C-c C-p stages Wgrep edits; C-c C-c applies them.
+;; Emacs 31+ also offers e for immediate edits to the source buffers.
+(use-package wgrep
   :defer t)
 
 (use-package which-key
