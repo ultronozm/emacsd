@@ -2802,13 +2802,6 @@ enters `lisp-interaction-mode' right after startup, so a bare
                  :depth nil)
   :defer t)
 
-(defun my/agent-shell-opencode-local ()
-  "Start OpenCode on a local Ollama model."
-  (interactive)
-  (require 'agent-shell-opencode)
-  (let ((agent-shell-opencode-default-model-id "ollama/gemma4-31b"))
-    (agent-shell-start :config (agent-shell-opencode-make-agent-config))))
-
 ;;;;; package
 
 (defvar my-agent-shell-transcripts-dir nil
@@ -2868,8 +2861,7 @@ Signal an error when `my-agent-shell-transcripts-dir' is unset."
   (:map project-prefix-map
         ("z x" . agent-shell-openai-start-codex)
         ("z c" . agent-shell-anthropic-start-claude-code)
-        ("z o" . agent-shell-opencode-start-agent)
-        ("z l" . my/agent-shell-opencode-local))
+        ("z o" . agent-shell-opencode-start-agent))
   :init
   (with-eval-after-load 'project
     (add-to-list 'project-switch-commands
@@ -2877,9 +2869,7 @@ Signal an error when `my-agent-shell-transcripts-dir' is unset."
     (add-to-list 'project-switch-commands
                  '(agent-shell-anthropic-start-claude-code "Claude"))
     (add-to-list 'project-switch-commands
-                 '(agent-shell-opencode-start-agent "OpenCode"))
-    (add-to-list 'project-switch-commands
-                 '(my/agent-shell-opencode-local "Local LLM")))
+                 '(agent-shell-opencode-start-agent "OpenCode")))
   :commands (agent-shell-openai-start-codex
              agent-shell-anthropic-start-claude-code
              agent-shell-opencode-start-agent)
