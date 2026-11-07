@@ -2259,18 +2259,7 @@ back to `exec-path-from-shell-getenv' from local buffers."
                   :test (lambda (a b) (eq (car a) (car b))))
       (setf (plist-get config :types) types))))
 
-(defun consult-ripgrep-current-directory ()
-  "Run `consult-ripgrep' in the current directory.
-Append ripgrep options directly, for example \"pattern -g *.org\"."
-  (interactive)
-  (consult-ripgrep default-directory))
-
-(defvar-keymap my-ripgrep-map
-  :doc "Keymap for ripgrep searches."
-  "r" #'consult-ripgrep
-  "d" #'consult-ripgrep-current-directory)
-
-(keymap-global-set "M-s r" my-ripgrep-map)
+(keymap-global-set "M-s r" #'consult-ripgrep)
 
 (use-package info-colors
   :ensure (:host github :repo "ubolonton/info-colors")
