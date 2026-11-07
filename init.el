@@ -2332,80 +2332,10 @@ Use \" -- ...\" in the minibuffer to append ripgrep flags."
   (interactive)
   (consult-ripgrep default-directory))
 
-(defun consult-ripgrep--files (prompt files &optional default-extra-args)
-  "Search FILES with PROMPT.
-If DEFAULT-EXTRA-ARGS is non-nil, append them to `consult-ripgrep-args'."
-  (let ((consult-ripgrep-args (if default-extra-args
-                                  (concat consult-ripgrep-args " " default-extra-args)
-                                consult-ripgrep-args)))
-    (consult--grep prompt #'consult--ripgrep-make-builder files nil)))
-
-(defun consult-ripgrep-org-logs ()
-  "Search log-*.org files."
-  (interactive)
-  (consult-ripgrep--files
-   "Ripgrep org notes"
-   (directory-files "~/doit/" 'full "^log.*\\.org$")
-   "-C3"))
-
-(defun consult-ripgrep-todo-notes ()
-  "Search todo note files."
-  (interactive)
-  (let ((files
-         (append
-          (my-doit-files
-           '("todo.org" "projects.org" "reading.org" "trips.org"
-             "proj-emacs-dev.org" "reference.org" "recruitment.org"))
-          (list (expand-file-name "diary" user-emacs-directory)))))
-    (consult-ripgrep--files
-     "Ripgrep todo notes"
-     files
-     nil)))
-
-(defun consult-ripgrep-config-files ()
-  "Search config files."
-  (interactive)
-  (consult-ripgrep--files
-   "Ripgrep config files"
-   (mapcar (lambda (file)
-             (expand-file-name file user-emacs-directory))
-           '("~/.emacs.d/init.el" "~/.emacs.d/init-personal.el"))
-   nil))
-
-(defcustom my-python-venv-ripgrep-libs '("numpy" "matplotlib")
-  "Top-level packages under site-packages to search."
-  :type '(repeat string))
-
-(defun my-python-venv--project-root ()
-  (or (locate-dominating-file default-directory ".venv")
-      (user-error "No .venv found above %S" default-directory)))
-
-(defun my-python-venv--site-packages ()
-  (let* ((root (my-python-venv--project-root))
-         (libdir (expand-file-name ".venv/lib" root))
-         (pyver (car (seq-filter (lambda (d) (string-prefix-p "python" d))
-                                 (directory-files libdir nil "\\`python")))))
-    (unless pyver (user-error "No python* dir under %s" libdir))
-    (expand-file-name (concat ".venv/lib/" pyver "/site-packages") root)))
-
-(defun my-consult-ripgrep-python-venv-libs ()
-  (interactive)
-  (let* ((dir (my-python-venv--site-packages))
-         (globs (mapconcat (lambda (p) (format "--glob %s/**" (shell-quote-argument p)))
-                           my-python-venv-ripgrep-libs
-                           " "))
-         (consult-ripgrep-args
-          (concat consult-ripgrep-args " --no-ignore-parent " globs)))
-    (consult-ripgrep dir)))
-
 (defvar-keymap my-ripgrep-map
-  :doc "Keymap for enhanced consult-ripgrep commands."
+  :doc "Keymap for ripgrep searches."
   "r" #'consult-ripgrep
-  "d" #'consult-ripgrep-current-directory
-  "l" #'consult-ripgrep-org-logs
-  "t" #'consult-ripgrep-todo-notes
-  "c" #'consult-ripgrep-config-files
-  "v" #'my-consult-ripgrep-python-venv-libs)
+  "d" #'consult-ripgrep-current-directory)
 
 (keymap-global-set "M-s r" my-ripgrep-map)
 
