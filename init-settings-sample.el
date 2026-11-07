@@ -26,13 +26,9 @@
       my-math-folder "~/Dropbox/math documents/"
       my-publish-math-repo (expand-file-name "math" my-work-dir)
       ;; --- scratch subdirs (derived) ---
-      my-scratch-sage-dir     (expand-file-name "sage" my-scratch-dir)
       my-sage-exe "/usr/local/bin/sage"
-      my-scratch-tex-dir      (expand-file-name "tex" my-scratch-dir)
-      my-scratch-org-dir      (expand-file-name "org" my-scratch-dir)
       my-scratch-cpp-dir      (expand-file-name "cpp" my-scratch-dir)
       my-scratch-gpt-dir      (expand-file-name "gpt" my-scratch-dir)
-      my-scratch-markdown-dir (expand-file-name "markdown" my-scratch-dir)
       ;; --- ui / misc ---
       my-face-heights '((default . 150)
                         (mode-line . 120)
