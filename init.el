@@ -3895,9 +3895,7 @@ Used in `repeat-mode'."
   ;; (dolist (item (list #'TeX-fold-quotes #'TeX-fold-dashes))
   ;;   (add-to-list 'TeX-fold-region-functions item))
   (setq TeX-fold-region-functions '(TeX-fold-verbs))
-  (add-hook 'LaTeX-after-insert-env-hook
-            #'czm-tex-edit-fold-inserted-environment)
-  (advice-add 'LaTeX-insert-item :after #'czm-tex-edit-fold-previous-macro)
+  (setq TeX-fold-auto t)
   (advice-add 'yank :after #'czm-tex-edit-fold-yanked-references)
   (TeX-fold-mode 1)
   (auctex-label-numbers-mode 1)
@@ -3950,8 +3948,6 @@ Used in `repeat-mode'."
   :commands (czm-tex-edit-toggle-numbered
              czm-tex-edit-toggle-align
              czm-tex-edit-toggle-multline
-             czm-tex-edit-fold-inserted-environment
-             czm-tex-edit-fold-previous-macro
              czm-tex-edit-fold-yanked-references)
   :repo-scan
   :ensure (:host github :repo "ultronozm/czm-tex-edit.el" :depth nil
