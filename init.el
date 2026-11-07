@@ -179,16 +179,17 @@ Pushes a mark at the starting position."
       (project-find-file-in nil (list root) project))))
 
 (defun czm-create-scratch-file (dir extension &optional setup-fn name)
-  "Create a new temporary file in DIR with EXTENSION.
+  "Create a unique scratch file in DIR with EXTENSION.
 Optionally run SETUP-FN after creating the file.
 Use NAME in the filename instead of \"scratch\" when non-nil."
   (let* ((dir (file-name-as-directory dir))
-         (filename (concat (format-time-string "%Y%m%dT%H%M%S--")
-                           (or name "scratch") "." extension))
-         (filepath (expand-file-name filename dir)))
+         (prefix (expand-file-name
+                  (concat (format-time-string "%Y%m%dT%H%M%S--")
+                          (or name "scratch") "-")
+                  dir)))
     (unless (file-directory-p dir)
       (make-directory dir t))
-    (find-file filepath)
+    (find-file (make-temp-file prefix nil (concat "." extension)))
     (save-buffer)
     (when setup-fn (funcall setup-fn))))
 
