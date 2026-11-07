@@ -810,74 +810,41 @@ Leave the source buffer unchanged.  Select complete math expressions."
   (keymap-set diff-read-only-map "[" #'diff-file-prev)
   (keymap-set diff-read-only-map "]" #'diff-file-next))
 
-(defvar ediff-saved-window-configuration nil
-  "Window configuration saved before Ediff was started.")
+(defun my-ediff-restore-window-configuration (configuration points)
+  "Restore CONFIGURATION while keeping the compared buffers at POINTS."
+  (let ((frame (window-configuration-frame configuration)))
+    (when (frame-live-p frame)
+      (set-window-configuration configuration)
+      (dolist (entry points)
+        (when (buffer-live-p (car entry))
+          (with-current-buffer (car entry)
+            (goto-char (cdr entry)))
+          (dolist (window (get-buffer-window-list (car entry) nil frame))
+            (set-window-point window (cdr entry))))))))
 
-(defun ediff-save-window-configuration ()
-  "Save the current window configuration for later restoration."
-  (setq ediff-saved-window-configuration (current-window-configuration)))
+(defun my-ediff-save-window-configuration ()
+  "Arrange to restore this session's layout and keep its final points."
+  ;; `ediff-mode-hook' runs in the new control buffer before window setup.
+  (let ((configuration (current-window-configuration)))
+    (add-hook
+     'ediff-cleanup-hook
+     (lambda ()
+       (let ((points
+              (delq nil
+                    (mapcar
+                     (lambda (buffer)
+                       (when (buffer-live-p buffer)
+                         (cons buffer (with-current-buffer buffer (point-marker)))))
+                     (list ediff-buffer-A ediff-buffer-B ediff-buffer-C
+                           ediff-ancestor-buffer)))))
+         ;; The default quit hook kills the control buffer first.
+         (add-hook 'ediff-quit-hook
+                   (lambda ()
+                     (my-ediff-restore-window-configuration configuration points))
+                   90 t)))
+     nil t)))
 
-(defun ediff-make-configuration-local ()
-  "Make saved window configuration local to this Ediff control buffer.
-This allows multiple Ediff sessions to each restore their own window configuration."
-  (when (and ediff-control-buffer
-             (buffer-live-p ediff-control-buffer)
-             ediff-saved-window-configuration)
-    (with-current-buffer ediff-control-buffer
-      (make-local-variable 'ediff-saved-window-configuration))))
-
-(defun ediff-restore-window-configuration ()
-  "Restore the window configuration saved before Ediff started.
-
-This restores the *layout*, but tries not to clobber the final point
-positions you navigated to during the Ediff session."
-  (when (window-configuration-p ediff-saved-window-configuration)
-    (let* ((saved ediff-saved-window-configuration)
-           ;; Capture the user-visible state at the end of the Ediff session.
-           ;; This prevents `set-window-configuration' from resetting point
-           ;; back to where it was when the session started.
-           (states
-            (delq nil
-                  (mapcar
-                   (lambda (win)
-                     (when (window-live-p win)
-                       (list (window-buffer win)
-                             (window-point win)
-                             (window-start win))))
-                   (list (and (boundp 'ediff-window-A) ediff-window-A)
-                         (and (boundp 'ediff-window-B) ediff-window-B)
-                         (and (boundp 'ediff-window-C) ediff-window-C)
-                         (and (boundp 'ediff-window-Ancestor)
-                              ediff-window-Ancestor))))))
-      (run-with-timer
-       0.01 nil
-       (lambda ()
-         (set-window-configuration saved)
-         (dolist (st states)
-           (pcase-let ((`(,buf ,pt ,start) st))
-             (when (buffer-live-p buf)
-               (with-current-buffer buf
-                 (let ((p (and (integerp pt)
-                               (min (point-max) (max (point-min) pt))))
-                       (s (and (integerp start)
-                               (min (point-max) (max (point-min) start)))))
-                   (when p (goto-char p))
-                   (dolist (w (get-buffer-window-list buf nil t))
-                     (when (window-live-p w)
-                       (when s (set-window-start w s t))
-                       (when p (set-window-point w p)))))))))
-         (setq ediff-saved-window-configuration nil))))))
-
-(defun ediff-kill-temporary-file-buffer ()
-  (when (and (buffer-live-p ediff-buffer-A)
-             (or (string-prefix-p "FILE=" (buffer-name ediff-buffer-A))
-                 (string-prefix-p "UNDO=" (buffer-name ediff-buffer-A))))
-    (kill-buffer ediff-buffer-A)))
-
-(add-hook 'ediff-before-setup-hook #'ediff-save-window-configuration)
-(add-hook 'ediff-startup-hook #'ediff-make-configuration-local)
-(add-hook 'ediff-quit-hook #'ediff-restore-window-configuration)
-(add-hook 'ediff-cleanup-hook #'ediff-kill-temporary-file-buffer)
+(add-hook 'ediff-mode-hook #'my-ediff-save-window-configuration)
 
 (with-eval-after-load 'tex-mode
   (mapc
