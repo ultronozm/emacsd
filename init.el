@@ -2557,14 +2557,9 @@ When `switch-to-buffer-obey-display-actions' is non-nil,
           (call-interactively command))))))
 
 
-;; https://www.jamescherti.com/emacs-customize-ellipsis-outline-minor-mode/
-(defun my-outline-set-global-ellipsis (ellipsis)
-  "Apply the ellipsis ELLIPSIS to outline mode globally."
-  (let* ((face-offset (* (face-id 'shadow) (ash 1 22)))
-         (value (vconcat (mapcar (lambda (c) (+ face-offset c)) ellipsis))))
-    (set-display-table-slot standard-display-table 'selective-display value)))
-
-(my-outline-set-global-ellipsis " ▼ ")
+(set-display-table-slot
+ standard-display-table 'selective-display
+ (vconcat (mapcar (lambda (char) (make-glyph-code char 'shadow)) " ▼ ")))
 
 (use-package-full outline-skip
   :repo-scan
