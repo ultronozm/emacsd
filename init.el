@@ -3020,15 +3020,6 @@ instead of toggling."
   ;; (defadvice save-buffers-kill-emacs (before save-logs (arg) activate)
   ;;   (save-some-buffers t (lambda () (when (and (eq major-mode 'erc-mode)
   ;;                                              (not (null buffer-file-name)))))))
-  (defun oz/escape-applescript (str)
-    "Quote \\ and \"."
-    (replace-regexp-in-string "\\(\\\\\\|\"\\)" "\\\\\\1" str))
-  (defun oz/erc-notifications-notify (orig-fun nick msg)
-    "Notify that NICK send some MSG via AppleScript."
-    (ns-do-applescript
-     (concat "display notification \"" (oz/escape-applescript msg)
-             "\" with title \"" (oz/escape-applescript nick) "\"")))
-  (advice-add 'erc-notifications-notify :around #'oz/erc-notifications-notify)
   :custom
   (erc-join-buffer 'bury)
   (erc-timestamp-format "[%R-%m/%d]")
