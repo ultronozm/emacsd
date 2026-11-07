@@ -1707,12 +1707,14 @@ When `switch-to-buffer-obey-display-actions' is non-nil,
   (emacs-src-redirect-mode))
 
 (defun czm-xref-restrict-to-project-advice (orig-fun &rest args)
-  "Advice to restrict xref searches to the current project root."
+  "Restrict reference searches to the current project root."
+  ;; Global suppression would also affect external project searches and
+  ;; Eglot workspace folders.
   (let ((project-vc-external-roots-function #'ignore))
     (apply orig-fun args)))
 
 (define-minor-mode czm-xref-project-only-mode
-  "Toggle xref searches between project-only and including external roots."
+  "Toggle reference searches between project-only and external roots."
   :global t
   :lighter nil
   (if czm-xref-project-only-mode
