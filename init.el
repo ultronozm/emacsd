@@ -3100,7 +3100,7 @@ before rendering whenever epdfinfo has lost them."
 
 (use-package-full gt
   :ensure (:host github :repo "ultronozm/gt.el"
-                 :branch "feature/eldoc-renderer"
+                 :branch "working"
                  :remotes ("origin" ("upstream" :repo "lorniu/gt.el"))
                  :depth nil
                  :inherit nil)
