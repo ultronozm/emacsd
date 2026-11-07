@@ -2260,8 +2260,8 @@ back to `exec-path-from-shell-getenv' from local buffers."
       (setf (plist-get config :types) types))))
 
 (defun consult-ripgrep-current-directory ()
-  "Run consult-ripgrep in current directory.
-Use \" -- ...\" in the minibuffer to append ripgrep flags."
+  "Run `consult-ripgrep' in the current directory.
+Append ripgrep options directly, for example \"pattern -g *.org\"."
   (interactive)
   (consult-ripgrep default-directory))
 
