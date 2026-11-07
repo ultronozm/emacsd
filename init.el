@@ -92,11 +92,6 @@ Prefer the current Emacs environment.  Fall back to
 
 ;;; core commands
 
-(defun my-other-window-backward ()
-  "Select the previous window."
-  (interactive)
-  (other-window -1))
-
 (defun mark-inner ()
   "Mark interior of the current list."
   (interactive)
@@ -323,7 +318,7 @@ Leave the source buffer unchanged.  Select complete math expressions."
   "{" #'shrink-window-horizontally
   "v" #'shrink-window
   "o" #'other-window
-  "O" #'my-other-window-backward
+  "O" #'other-window-backward
   "b" #'tab-bar-history-back
   "f" #'tab-bar-history-forward
   "B" #'consult-buffer
