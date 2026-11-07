@@ -292,10 +292,10 @@ In light mode:
 (add-hook 'modus-themes-post-load-hook #'czm-set-face-heights)
 
 (defun my/eval-expression-and-copy (exp &optional insert-value no-truncate char-print-limit copy-to-kill-ring)
-  "Like `eval-expression', but with C-u C-u copies result to kill ring.
-When called with a prefix argument of 16 (interactively, C-u C-u),
-the result is copied to the kill ring in addition to being displayed.
-All other prefix arguments work as in `eval-expression'."
+  "Like `eval-expression', with C-u C-u copying the result.
+With two universal prefix arguments, copy the full printed result to
+the kill ring in addition to displaying it.  Other prefix arguments
+work as in `eval-expression'."
   (interactive
    (let* ((prefix-arg current-prefix-arg)
           (copy-p (equal prefix-arg '(16)))
@@ -304,12 +304,12 @@ All other prefix arguments work as in `eval-expression'."
           (args (cons (read--expression "Eval: ")
                       (eval-expression-get-print-arguments current-prefix-arg))))
      (append args (list copy-p))))
-  
+
   (let ((result (eval-expression exp insert-value no-truncate char-print-limit)))
     (when copy-to-kill-ring
-      (let ((result-str (with-temp-buffer
-                          (prin1 result (current-buffer))
-                          (buffer-string))))
+      (let* ((print-length nil)
+             (print-level nil)
+             (result-str (prin1-to-string result)))
         (kill-new result-str)
         (message "Result copied to kill ring: %s" result-str)))
     result))
