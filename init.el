@@ -3431,31 +3431,18 @@ The value of `calc-language` is restored after BODY has been processed."
   (when (memq major-mode '(LaTeX-mode latex-mode))
     (my/edit-indirect-setup)))
 
-(defun my/edit-indirect-region-elisp (beg end)
-  (interactive (progn
-                 (unless (use-region-p)
-                   (user-error "No active region"))
-                 (list (region-beginning) (region-end))))
-  (let ((edit-indirect-guess-mode-function
-         (lambda (_parent _beg _end)
-           (emacs-lisp-mode))))
-    (edit-indirect-region beg end t)))
-
 (defun my/edit-indirect-region-LaTeX (beg end)
-  (interactive (progn
-                 (unless (use-region-p)
-                   (user-error "No active region"))
-                 (list (region-beginning) (region-end))))
-  (let ((edit-indirect-guess-mode-function
-         (lambda (_parent _beg _end)
-           (if (fboundp 'LaTeX-mode)
-               (LaTeX-mode)
-             (latex-mode)))))
-    (edit-indirect-region beg end t)))
+  "Edit the active region as LaTeX."
+  (interactive
+   (if (use-region-p)
+       (list (region-beginning) (region-end))
+     (user-error "No active region")))
+  (edit-indirect-region beg end t
+                       (if (fboundp 'LaTeX-mode) #'LaTeX-mode #'latex-mode)))
 
 (use-package-full edit-indirect
   :ensure (:host github :repo "ultronozm/edit-indirect"
-                 :branch "empty-regions"
+                 :branch "working"
                  :remotes ("origin" ("upstream" :repo "Fanael/edit-indirect"))
                  :depth nil)
   :commands (edit-indirect-region
