@@ -3102,8 +3102,7 @@ The content is escaped to prevent org syntax interpretation."
 (add-hook 'diff-mode-hook #'czm-diff-preview-setup)
 
 (use-package-full texlike
-  :ensure nil
-  :load-path (lambda () (file-name-directory (file-truename user-init-file)))
+  :ensure (:repo "~/work/texlike.el/" :inherit nil)
   :bind ("H-o" . texlike-mode))
 
 (use-package org
