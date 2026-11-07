@@ -2144,6 +2144,8 @@ back to `exec-path-from-shell-getenv' from local buffers."
   (setq
    corfu-auto-delay 0.05
    corfu-auto t
+   ;; Close exhausted line completions even when the input contains spaces.
+   corfu-quit-no-match t
    )
   :bind
   (:map
