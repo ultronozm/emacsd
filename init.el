@@ -2861,19 +2861,21 @@ startup) from dragging flycheck and package-lint into startup."
 (add-hook 'vc-dir-mode-hook #'czm/vc-dir-remote-tweaks)
 
 (defun my/disable-vertico-for-debbugs-search (orig-fun &rest args)
-  "Temporarily disable Vertico while executing `debbugs-gnu-search'."
-  (let ((old-completing-read-function completing-read-function)
-        (old-completion-in-region-function completion-in-region-function))
-    (unwind-protect
-        (progn
-          (setq completing-read-function #'completing-read-default
-                completion-in-region-function #'completion--in-region)
-          (apply orig-fun args))
-      (setq completing-read-function old-completing-read-function
-            completion-in-region-function old-completion-in-region-function))))
+  "Use the standard minibuffer to read Debbugs arguments for ORIG-FUN."
+  ;; Ordinary around advice starts after interactive arguments are read.
+  (interactive
+   (lambda (spec)
+     (let ((was-enabled vertico-mode))
+       (unwind-protect
+           (progn
+             (vertico-mode -1)
+             (advice-eval-interactive-spec spec))
+         (when was-enabled (vertico-mode 1))))))
+  (apply orig-fun args))
 
-(advice-add 'debbugs-gnu-search :around #'my/disable-vertico-for-debbugs-search)
-(advice-add 'debbugs-gnu-bugs :around #'my/disable-vertico-for-debbugs-search)
+(with-eval-after-load 'vertico
+  (advice-add 'debbugs-gnu-search :around #'my/disable-vertico-for-debbugs-search)
+  (advice-add 'debbugs-gnu-bugs :around #'my/disable-vertico-for-debbugs-search))
 
 ;;; embark
 
