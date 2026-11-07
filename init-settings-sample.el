@@ -50,6 +50,13 @@
 (customize-set-variable 'user-full-name "Paul D. Nelson")
 (customize-set-variable 'user-mail-address "ultrono@gmail.com")
 
+;; MacTeX Info manuals, when this distribution is installed.
+(with-eval-after-load 'info
+  (let ((directory "/Library/TeX/Root/texmf-dist/doc/info"))
+    (when (file-directory-p directory)
+      (info-initialize)
+      (add-to-list 'Info-directory-list directory))))
+
 ;; Machine-local safe local variables.
 (setopt safe-local-variable-directories nil)
 (setopt safe-local-variable-values nil)
