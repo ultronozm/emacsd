@@ -4982,31 +4982,6 @@ Used in `repeat-mode'."
   :ensure (:host github :repo "ultronozm/czm-tex-util.el" :depth nil)
   :after latex)
 
-(defun my/backward-word-fold-macro ()
-  (interactive)
-  (when TeX-fold-mode
-    (save-excursion
-      (backward-word)
-      (TeX-fold-item 'macro))))
-
-(defun my-yank-after-advice (&rest _)
-  "Fold any yanked ref or eqref."
-  (and (eq major-mode 'LaTeX-mode)
-       TeX-fold-mode
-       (string-match "\\\\\\(ref\\|eqref\\){\\([^}]+\\)}"
-                     (current-kill 0))
-       (my/backward-word-fold-macro)))
-
-(defun my-latex-fold-current-environment (&rest _)
-  "Fold the current LaTeX environment after `LaTeX-environment' is called."
-  (when (derived-mode-p 'LaTeX-mode)
-    (save-excursion
-      (let ((begin (save-excursion (LaTeX-find-matching-begin) (point)))
-            (end (save-excursion (LaTeX-find-matching-end) (point))))
-        (TeX-fold-region begin end)))))
-
-(advice-add 'LaTeX-environment :after #'my-latex-fold-current-environment)
-
 (use-package-full czm-pythontex
   :ensure (:host github :repo "ultronozm/czm-pythontex.el"
                  :depth nil)
@@ -5063,8 +5038,10 @@ Used in `repeat-mode'."
   ;; (dolist (item (list #'TeX-fold-quotes #'TeX-fold-dashes))
   ;;   (add-to-list 'TeX-fold-region-functions item))
   (setq TeX-fold-region-functions '(TeX-fold-verbs))
-  (advice-add 'LaTeX-insert-item :after #'my/backward-word-fold-macro)
-  (advice-add 'yank :after #'my-yank-after-advice)
+  (add-hook 'LaTeX-after-insert-env-hook
+            #'czm-tex-edit-fold-inserted-environment)
+  (advice-add 'LaTeX-insert-item :after #'czm-tex-edit-fold-previous-macro)
+  (advice-add 'yank :after #'czm-tex-edit-fold-yanked-references)
   (TeX-fold-mode 1)
   (auctex-label-numbers-mode 1)
   (remove-hook 'LaTeX-mode-hook #'czm-setup-and-activate-tex-fold)
@@ -5115,7 +5092,10 @@ Used in `repeat-mode'."
 (use-package-full czm-tex-edit
   :commands (czm-tex-edit-toggle-numbered
              czm-tex-edit-toggle-align
-             czm-tex-edit-toggle-multline)
+             czm-tex-edit-toggle-multline
+             czm-tex-edit-fold-inserted-environment
+             czm-tex-edit-fold-previous-macro
+             czm-tex-edit-fold-yanked-references)
   :repo-scan
   :ensure (:host github :repo "ultronozm/czm-tex-edit.el" :depth nil
                  :inherit nil)
