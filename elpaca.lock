@@ -688,7 +688,7 @@
                            :source "elpaca-menu-lock-file" :protocol
                            https :inherit t :depth treeless :pin t
                            :ref
-                           "8e6897844c4d6ff6039b31569058273632afea16"
+                           "5974032809692eb1166d57b55dd6390ffe3acd7f"
                            :id osx-dictionary :type git))
  (package-lint :source "elpaca-menu-lock-file" :recipe
                (:package "package-lint" :fetcher github :repo
