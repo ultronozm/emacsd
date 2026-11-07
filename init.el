@@ -5205,13 +5205,7 @@ Used in `repeat-mode'."
                         "#fff59d" :foreground "black")
     (set-face-attribute 'czm-lean4-overlay-face nil :background
                         "#fff59d" :foreground "black"))
-  (advice-add 'lean4-info-buffer-redisplay :around #'czm-lean4-info-buffer-redisplay)
-  (with-eval-after-load 'copilot
-    (when (boundp 'copilot-completion-map)
-      (map-keymap
-       (lambda (key cmd)
-         (define-key lean4-mode-map (vector key) cmd))
-       copilot-completion-map))))
+  (advice-add 'lean4-info-buffer-redisplay :around #'czm-lean4-info-buffer-redisplay))
 
 (use-package flymake-overlays
   :repo-scan
