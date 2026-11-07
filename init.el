@@ -3152,9 +3152,6 @@ instead of toggling."
   :custom
   (cmake-build-override-compile-keymap nil)
   (cmake-build-export-compile-commands t)
-  (cmake-build-options "-j 1")
-  (cmake-build-options "-j 2")
-  (cmake-build-options "-j 16")
   (cmake-build-options "-j 8 --verbose"))
 
 (use-package-full czm-cpp
