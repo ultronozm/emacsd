@@ -3107,61 +3107,29 @@ before rendering whenever epdfinfo has lost them."
 ;;; translation
 
 (use-package-full gt
+  :ensure (:host github :repo "ultronozm/gt.el"
+                 :branch "feature/eldoc-renderer"
+                 :remotes ("origin" ("upstream" :repo "lorniu/gt.el"))
+                 :depth nil
+                 :inherit nil)
   :defer t
   :config
   (setq gt-langs '(da en fr de))
-  (setq gt-default-translator 
-        (gt-translator 
-         :taker (gt-taker :langs '(da en fr de) :text 'paragraph)  ; Match your gt-langs
+  (setq gt-default-translator
+        (gt-translator
+         :taker (gt-taker :langs gt-langs :text 'paragraph :pick nil :prompt nil)
          :engines (gt-google-engine)
          :render (gt-buffer-render)))
   (setopt gt-buffer-render-window-config
           '((display-buffer-reuse-window display-buffer-below-selected)
             (window-height . 0.25)))
-  (with-eval-after-load 'view-mode
+  (with-eval-after-load 'view
     (keymap-set view-mode-map "t" #'gt-translate))
-  :bind
-  (("C-z t" . gt-translate)
-   ("C-z T" . gt-eldoc-mode)))
+  :bind ("C-z t" . gt-translate))
 
-;; (gt-start
-;;  (gt-translator
-;;   :taker (gt-taker :langs '(fr en) :text 'buffer)
-;;   :engines (gt-google-engine)
-;;   :render (gt-buffer-render)))
-
-(defun gt-eldoc-documentation-function (callback)
-  "Return translation at point via eldoc's callback mechanism."
-  (condition-case nil
-      (let* ((translator (clone gt-default-translator))
-             (render-fn
-              (lambda (fn)
-                (let (result)
-                  (funcall fn
-                           (lambda (s) (setq result s)))
-                  (when (and callback result)
-                    (funcall callback result
-                             :face 'font-lock-doc-face)))))
-             (slot-set nil))
-        (dolist (slot '(render renderer))
-          (unless slot-set
-            (condition-case nil
-                (progn
-                  (setf (slot-value translator slot) render-fn)
-                  (setq slot-set t))
-              (invalid-slot-name nil))))
-        (when slot-set
-          (gt-start translator)))
-    (error nil))
-  nil)
-
-;;;###autoload
-(define-minor-mode gt-eldoc-mode
-  "Minor mode to show translations via eldoc."
-  :lighter " GT-ElDoc"
-  (if gt-eldoc-mode
-      (add-hook 'eldoc-documentation-functions #'gt-eldoc-documentation-function nil t)
-    (remove-hook 'eldoc-documentation-functions #'gt-eldoc-documentation-function t)))
+(use-package-full gt-eldoc
+  :ensure nil
+  :bind ("C-z T" . gt-eldoc-mode))
 
 ;;; org
 

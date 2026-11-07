@@ -423,20 +423,6 @@
                        "karthink/gptel-quick" :inherit t :type git
                        :ref "36fe296e016449433fa1213f4b89cb8dc7d4db5e"
                        :protocol https :depth treeless))
- (gt :source "elpaca-menu-lock-file" :recipe
-     (:package "gt" :fetcher github :repo "lorniu/gt.el" :old-names
-               (go-translate) :files
-               ("*.el" "*.el.in" "dir" "*.info" "*.texi" "*.texinfo"
-                "doc/dir" "doc/*.info" "doc/*.texi" "doc/*.texinfo"
-                "lisp/*.el" "docs/dir" "docs/*.info" "docs/*.texi"
-                "docs/*.texinfo"
-                (:exclude ".dir-locals.el" "test.el" "tests.el"
-                          "*-test.el" "*-tests.el" "LICENSE" "README*"
-                          "*-pkg.el"))
-               :source "elpaca-menu-lock-file" :protocol https
-               :inherit t :depth treeless :pin t :ref
-               "f9febd8583ea482f72139e02f440f3972502f5a2" :id gt :type
-               git))
  (hydra :source "elpaca-menu-lock-file" :recipe
         (:package "hydra" :repo "abo-abo/hydra" :fetcher github :files
                   (:defaults (:exclude "lv.el")) :source
