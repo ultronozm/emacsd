@@ -2042,7 +2042,8 @@ back to `exec-path-from-shell-getenv' from local buffers."
 	 ("s-c" . czm-misc-avy-copy)
 	 ("C-x j" . czm-misc-dired-popup)
 	 (:map minibuffer-local-map
-               ("C-c d" . czm-misc-insert-date)))
+               ("C-c d" . czm-misc-insert-date)
+               ("C-c s" . czm-misc-yank-slug)))
   :init
   (keymap-set my-window-map "4" #'czm-misc-double-split-window-below-and-delete)
   (keymap-set my-window-map "5" #'czm-misc-double-split-window-right-and-delete))
