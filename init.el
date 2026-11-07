@@ -241,49 +241,7 @@ work as in `eval-expression'."
         (message "Result copied to kill ring: %s" result-str)))
     result))
 
-(defun my/latex-region-to-zulip (beg end)
-  "Copy the region from BEG to END as Zulip math to the kill ring.
-Convert $...$ to $$...$$ and equation* environments to fenced math
-blocks.  Convert paired LaTeX double quotes to ordinary double quotes.
-Preserve escaped dollars and existing double dollars.
-Leave the source buffer unchanged.  Select complete math expressions."
-  (interactive "r")
-  (require 'subr-x)
-  (let ((text (buffer-substring-no-properties beg end)))
-    (kill-new
-     (with-temp-buffer
-       (insert text)
-       (goto-char (point-min))
-       ;; Convert paired quotes before introducing Markdown backtick fences.
-       ;; Leave unpaired apostrophes, such as mathematical primes, alone.
-       (while (re-search-forward "``\\(\\(?:.\\|\n\\)*?\\)''" nil t)
-         (replace-match "\"\\1\"" t))
-       (goto-char (point-min))
-       ;; Consume escaped characters together, so \\$ is not a delimiter.
-       (while (re-search-forward
-               "\\\\begin{equation\\*}\\|\\\\.\\|\\$+" nil t)
-         (let ((token (match-string 0))
-               (start (match-beginning 0)))
-           (cond
-            ((equal token "\\begin{equation*}")
-             (let ((body-start (point)))
-               (unless (search-forward "\\end{equation*}" nil t)
-                 (user-error "Region contains an unclosed equation* environment"))
-               (let ((body (string-trim
-                            (buffer-substring-no-properties
-                             body-start (match-beginning 0)))))
-                 (delete-region start (point))
-                 ;; Fences must be on their own lines, without indentation.
-                 (when (string-blank-p
-                        (buffer-substring (line-beginning-position) (point)))
-                   (delete-region (line-beginning-position) (point)))
-                 (unless (bolp) (insert "\n"))
-                 (insert "```math\n" body "\n```")
-                 (unless (eolp) (insert "\n")))))
-            ((equal token "$")
-             (replace-match "$$" t t)))))
-       (buffer-string))))
-  (message "Copied region as Zulip math"))
+(defalias 'my/latex-region-to-zulip #'czm-tex-edit-copy-region-to-zulip)
 
 (defun fill-previous-paragraph ()
   "Fill the previous paragraph."
@@ -3807,7 +3765,8 @@ Used in `repeat-mode'."
   :commands (czm-tex-edit-toggle-numbered
              czm-tex-edit-toggle-align
              czm-tex-edit-toggle-multline
-             czm-tex-edit-fold-yanked-references)
+             czm-tex-edit-fold-yanked-references
+             czm-tex-edit-copy-region-to-zulip)
   :repo-scan
   :ensure (:host github :repo "ultronozm/czm-tex-edit.el" :depth nil
                  :inherit nil)
