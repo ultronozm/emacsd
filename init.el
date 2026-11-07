@@ -2085,114 +2085,13 @@ back to `exec-path-from-shell-getenv' from local buffers."
 (use-package avy
   :custom
   (avy-single-candidate-jump nil)
-  :config
-  (setq
-   avy-dispatch-alist
-   '((?x . avy-action-kill-move)
-     (?X . avy-action-kill-stay)
-     (?t . avy-action-teleport)
-     (?T . avy-action-teleport-whole-line)
-     (?m . avy-action-mark)
-     (?n . avy-action-copy)
-     (?y . avy-action-yank)
-     (?Y . avy-action-yank-whole-line)
-     (?z . avy-action-zap-to-char)
-     (?  . avy-action-embark)
-     (?w . avy-action-easy-kill)
-     (?K . avy-action-kill-whole-line)))
+  :init
   (with-eval-after-load 'org
     (keymap-set org-mode-map "C-'" nil))
-
-
-  (defun avy-action-embark (pt)
-    (unwind-protect
-        (save-excursion
-          (goto-char pt)
-          (embark-act))
-      (select-window
-       (cdr (ring-ref avy-ring 0))))
-    t)
-
-  (defun avy-action-easy-kill (pt)
-    (unless (require 'easy-kill nil t)
-      (user-error "Easy Kill not found, please install."))
-    (cl-letf*
-        ((bounds (if (use-region-p)
-                     (prog1 (cons (region-beginning) (region-end))
-                       (deactivate-mark))
-                   (bounds-of-thing-at-point 'sexp)))
-         (transpose-map
-          (define-keymap
-            "M-t" (lambda () (interactive "*")
-                    (pcase-let ((`(,beg . ,end) (easy-kill--bounds)))
-                      (transpose-regions (car bounds) (cdr bounds) beg end
-                                         'leave-markers)))))
-         ((symbol-function 'easy-kill-activate-keymap)
-          (lambda ()
-            (let ((map (easy-kill-map)))
-              (set-transient-map
-               (make-composed-keymap transpose-map map)
-               (lambda ()
-                 ;; Prevent any error from activating the keymap forever.
-                 (condition-case err
-                     (or (and (not (easy-kill-exit-p this-command))
-                              (or (eq this-command
-                                      (lookup-key map (this-single-command-keys)))
-                                  (let ((cmd (key-binding
-                                              (this-single-command-keys) nil t)))
-                                    (command-remapping cmd nil (list map)))))
-                         (ignore
-                          (easy-kill-destroy-candidate)
-                          (unless (or (easy-kill-get mark) (easy-kill-exit-p this-command))
-                            (easy-kill-save-candidate))))
-                   (error (message "%s:%s" this-command (error-message-string err))
-                          nil)))
-               (lambda ()
-                 (let ((dat (ring-ref avy-ring 0)))
-                   (select-frame-set-input-focus
-                    (window-frame (cdr dat)))
-                   (select-window (cdr dat))
-                   (goto-char (car dat)))))))))
-      (goto-char pt)
-      (easy-kill)))
-
-  (defun avy-action-teleport-whole-line (pt)
-    (avy-action-kill-whole-line pt)
-    (save-excursion (yank)) t)
-
-  (defun avy-action-kill-whole-line (pt)
-    (unwind-protect
-        (save-excursion
-          (goto-char pt)
-          (kill-whole-line)
-          (avy-resume))
-      (select-window
-       (cdr
-        (ring-ref avy-ring 0))))
-    t)
-
-  (defun avy-action-yank-whole-line (pt)
-    (avy-action-copy-whole-line pt)
-    (save-excursion (yank))
-    t)
-
-  (defun avy-action-exchange (pt)
-    "Exchange sexp at PT with the one at point."
-    (set-mark pt)
-    (transpose-sexps 0))
-
   :bind
   (("C-'" . avy-goto-char-timer)
-   ("C-c /" . avy-goto-char-timer)
    ("C-;" . avy-goto-line)
-   ("C-c g" . avy-goto-line)
-   ("M-s M-p" . avy-goto-line-above)
-   ("M-s M-n" . avy-goto-line-below)
-   ("M-s C-w" . avy-kill-region)
-   ("M-s M-w" . avy-kill-ring-save-region))
-  (:map
-   isearch-mode-map
-   ("M-j" . avy-isearch)))
+   ("C-c g" . avy-goto-line)))
 
 (use-package czm-misc
   :commands (czm-misc-slugify czm-misc-slugify-region
