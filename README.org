@@ -21,11 +21,11 @@ Be sure to add your Emacs executable to the PATH environment variable.
 Most of the functionality of my config has been extracted into the following packages.
 
 ** LaTeX editing
-The separate =texlike= package provides =texlike-mode= for using
-LaTeX abbrevs, =dynexp= and =tex-parens= in another major mode.  Its
-=H-o= binding toggles the integration; disabling it restores the buffer's
-previous abbrev table and minor-mode settings.  This config builds it
-from a checkout in =~/work/texlike.el/=.
+The local =czm-texlike-mode= command, bound to =H-o=, combines LaTeX
+abbrevs, =dynexp-mode= and =tex-parens-mode= in another major mode.
+It uses Emacs's minor-mode abbrev tables, leaving the host's tables
+unchanged, and restores the previous component modes when disabled.
+LaTeX buffers enable =dynexp-mode= directly for its =SPC= and =TAB= keys.
 
 - +[[https://github.com/ultronozm/czm-preview.el][czm-preview.el]]+ :: +extensions for preview.el+ (subsumed by AUCTeX 14.0.5+ and =preview-auto=)
 - [[https://github.com/ultronozm/auctex-cont-latexmk.el][auctex-cont-latexmk.el]] :: run latexmk continuously, report errors via flymake

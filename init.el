@@ -2345,9 +2345,35 @@ The content is escaped to prevent org syntax interpretation."
 
 (add-hook 'diff-mode-hook #'czm-diff-preview-setup)
 
-(use-package-full texlike
-  :ensure (:repo "~/work/texlike.el/" :inherit nil)
-  :bind ("H-o" . texlike-mode))
+(defvar-local czm-texlike--saved-modes nil
+  "Component mode states before enabling `czm-texlike-mode'.")
+
+(define-minor-mode czm-texlike-mode
+  "Use LaTeX abbrevs, dynexp keys and TeX navigation in this buffer.
+The major mode and its abbrev tables remain unchanged.  LaTeX abbrevs
+use the normal minor-mode precedence.  Disabling this mode restores
+its component modes to their previous states."
+  :lighter " TeXlike"
+  (if czm-texlike-mode
+      (progn
+        (require 'latex)
+        (require 'dynexp)
+        (require 'tex-parens)
+        (setf (alist-get 'czm-texlike-mode abbrev-minor-mode-table-alist)
+              LaTeX-mode-abbrev-table)
+        (unless czm-texlike--saved-modes
+          (setq czm-texlike--saved-modes
+                (list abbrev-mode dynexp-mode tex-parens-mode)))
+        (dynexp-mode 1)
+        (tex-parens-mode 1))
+    (when czm-texlike--saved-modes
+      (pcase-let ((`(,abbrev ,dynexp ,parens) czm-texlike--saved-modes))
+        (dynexp-mode (if dynexp 1 -1))
+        (abbrev-mode (if abbrev 1 -1))
+        (tex-parens-mode (if parens 1 -1)))
+      (setq czm-texlike--saved-modes nil))))
+
+(keymap-global-set "H-o" #'czm-texlike-mode)
 
 (use-package org
   :ensure nil
@@ -3929,10 +3955,8 @@ Used in `repeat-mode'."
   :repo-scan
   :ensure (:host github :repo "ultronozm/dynexp.el" :depth nil)
   :after latex
-  :hook (LaTeX-mode . dynexp-latex-setup)
-  :bind (:map LaTeX-mode-map
-              ("SPC" . dynexp-space)
-              ("TAB" . dynexp-next)))
+  :hook ((LaTeX-mode . dynexp-mode)
+         (LaTeX-mode . dynexp-latex-setup)))
 
 (use-package-full czm-tex-edit
   :commands (czm-tex-edit-toggle-numbered
