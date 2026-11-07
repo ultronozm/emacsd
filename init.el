@@ -2079,7 +2079,12 @@ startup) from dragging flycheck and package-lint into startup."
           (nreverse result))))
 
 (with-eval-after-load 'embark
-  (keymap-set embark-library-map "W" #'my-embark-copy-library-path))
+  (keymap-set embark-library-map "W" #'my-embark-copy-library-path)
+  (autoload 'project-find-file-in "project" nil t)
+  (keymap-set embark-file-map "p" #'project-find-file-in)
+  (keymap-set embark-bookmark-map "p" #'project-find-file-in)
+  (add-to-list 'embark-target-injection-hooks
+               '(project-find-file-in embark--as-file)))
 
 ;;; pdf
 
