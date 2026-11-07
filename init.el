@@ -787,6 +787,16 @@ Leave the source buffer unchanged.  Select complete math expressions."
           #'project-prefixed-buffer-name)
   (add-to-list 'project-switch-commands '(project-shell "Shell")))
 
+(use-package filesets
+  :ensure nil
+  :commands (filesets-dired filesets-dired-bookmark-jump)
+  :config
+  (when-let* ((directory (my-setting-string 'my-doit-dir)))
+    (add-to-list 'filesets-data
+                 `("Doit logs"
+                   (:pattern ,(expand-file-name directory)
+                             "\\`log-[0-9]+\\.org\\'")))))
+
 (bind-keys
  :package foldout
  ("C-x n w" . foldout-widen-to-current-fold))
