@@ -3167,32 +3167,6 @@ instead of toggling."
 
 (add-to-list 'auto-mode-alist '("\\.ixx\\'" . c++-mode))
 
-(use-package-full c-ts-mode
-  :disabled
-  :ensure nil ;; emacs built-in
-  :defer t
-  :preface
-  (defun my--c-ts-indent-style()
-    "Override the built-in BSD indentation style with some additional rules.
-         Docs: https://www.gnu.org/software/emacs/manual/html_node/elisp/Parser_002dbased-Indentation.html
-         Notes: `treesit-explore-mode' can be very useful to see where you're at in the tree-sitter tree,
-                especially paired with `(setq treesit--indent-verbose t)' to debug what rules is being
-                applied at a given point."
-    `(;; do not indent preprocessor statements
-      ((node-is "preproc") column-0 0)
-      ;; do not indent namespace children
-      ((n-p-gp nil nil "namespace_definition") grand-parent 0)
-      ;; append to bsd style
-      ,@(alist-get 'bsd (c-ts-mode--indent-styles 'cpp))))
-  :init
-  ;; commenting out c-mode remap because it seems a bit premature
-  ;; (add-to-list 'major-mode-remap-alist '(c-mode . c-ts-mode))
-  ;; (add-to-list 'major-mode-remap-alist '(c++-mode . c++-ts-mode))
-  ;; (add-to-list 'major-mode-remap-alist '(c-or-c++-mode . c-or-c++-ts-mode))
-  :config
-  (setq c-ts-mode-indent-offset 2)
-  (setq c-ts-mode-indent-style #'my--c-ts-indent-style))
-
 (use-package-full cmake-ts-mode
   :ensure nil
   :defer t
@@ -4075,22 +4049,6 @@ Used in `repeat-mode'."
                  '((((background light)) (:background "#ddffff"))
                    (((background dark)) (:background "#004444")))
                  'face-defface-spec))
-
-(use-package-full czm-tex-mint
-  :disabled
-  :repo-scan
-  :ensure (:host github :repo "ultronozm/czm-tex-mint.el" :depth nil)
-  :after latex mmm-mode
-  ;; :demand t
-  :custom (LaTeX-command "latex -shell-escape")
-  :config (czm-tex-mint-initialize)
-  :bind
-  (:map czm-tex-mint-mode-map
-        ("C-c C-c" . czm-tex-mint-evaluate)
-        ("C-c C-l" . czm-tex-mint-evaluate-latex))
-  :hook
-  (mmm-sage-shell:sage-mode-enter . czm-tex-mint-enable)
-  (mmm-sage-shell:sage-mode-exit . czm-tex-mint-disable))
 
 (use-package-full symtex
   :repo-scan
