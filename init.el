@@ -4970,7 +4970,8 @@ Used in `repeat-mode'."
 
 (use-package-full library-agent-shell
   :ensure nil
-  :commands library-agent-shell-download-paper
+  :commands (library-agent-shell-download-paper
+             library-agent-shell-file-documents)
   :preface
   (defun my/library-agent-shell-config ()
     "Choose Codex with low thought level for paper retrieval."
