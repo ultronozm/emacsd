@@ -3777,21 +3777,6 @@ Signal an error when `my-agent-shell-transcripts-dir' is unset."
   (advice-add 'agent-shell-markdown--open-externally :around
               #'my-agent-shell-open-pdf-internally))
 
-(defun my/agent-shell--call-or-self-insert (command)
-  "Run COMMAND unless we should insert at the prompt instead.
-
-COMMAND is a function (typically an agent-shell motion) that is invoked
-with `funcall' when the user is not typing at the last prompt.  When
-the user is at the last prompt, not busy, and presses a character key,
-insert the character instead of invoking COMMAND."
-  (unless (derived-mode-p 'agent-shell-mode)
-    (error "Not in a shell"))
-  (if (and (not (shell-maker-busy))
-           (shell-maker-point-at-last-prompt-p)
-           (integerp last-command-event))
-      (self-insert-command 1)
-    (funcall command)))
-
 (defun my/agent-shell-ui-toggle-fragment-or-self-insert ()
   "Toggle visibility of fragment body at point or insert at prompt.
 
@@ -3799,7 +3784,11 @@ Behaves like `agent-shell-ui-toggle-fragment', but if point is at the
 input prompt and a character key was pressed, insert the character
 instead of toggling."
   (interactive)
-  (my/agent-shell--call-or-self-insert #'agent-shell-ui-toggle-fragment))
+  (unless (derived-mode-p 'agent-shell-mode)
+    (user-error "Not in an agent-shell buffer"))
+  (if (agent-shell--typing-at-prompt-p)
+      (self-insert-command 1)
+    (agent-shell-ui-toggle-fragment)))
 
 (use-package latex-to-svg-backend
   :ensure (:host github :repo "alberti42/latex-to-svg-backend")
