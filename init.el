@@ -3907,9 +3907,6 @@ The value of `calc-language` is restored after BODY has been processed."
     (keymap-global-set "C-x C-g" #'czm-vc-switch-to-git-status-file)
     (add-hook 'vc-git-log-edit-mode-hook
               #'czm-vc-git-log-edit-add-orig-head-to-future-history))
-  ;; After `log-edit' loads, so as not to clobber the defcustom's default.
-  (with-eval-after-load 'log-edit
-    (add-hook 'log-edit-hook #'czm-vc-git-log-edit-insert-merge-msg t))
   (with-eval-after-load 'vc-dir
     (keymap-set vc-dir-mode-map "C-c d" #'czm-vc-dir-dired-marked))
   (with-eval-after-load 'diff-mode
