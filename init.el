@@ -1032,65 +1032,6 @@ positions you navigated to during the Ediff session."
 
 ;;; mail
 
-(defun mml-attach-buffer-or-file (buffer &optional type description disposition filename)
-  "Attach BUFFER's underlying file if it has one. Otherwise attach BUFFER's contents.
-TYPE, DESCRIPTION, and DISPOSITION are optional MIME properties.
-If BUFFER is visiting a file and is modified, the user is prompted to save it.
-For non–file buffers, FILENAME is prompted for and used as the suggested name."
-  (interactive
-   (let* ((buf (read-buffer "Attach from buffer: " (buffer-name (current-buffer)) t))
-          (bufobj (get-buffer buf))
-          (has-file (buffer-file-name bufobj))
-          (no-prompt current-prefix-arg)
-          (type (if no-prompt
-                    (or (and has-file (mm-default-file-type has-file))
-                        "application/octet-stream")
-                  (mml-minibuffer-read-type
-                   (or (and has-file (file-name-nondirectory has-file))
-                       buf))))
-          (desc (unless no-prompt
-                  (mml-minibuffer-read-description)))
-          (disp (if no-prompt
-                    (if has-file
-                        (mml-content-disposition type (file-name-nondirectory has-file))
-                      "attachment")
-                  (mml-minibuffer-read-disposition
-                   type
-                   nil
-                   (and has-file (file-name-nondirectory has-file)))))
-          (fname (unless has-file
-                   (read-string "Filename for attachment: "
-                                (concat buf ".txt")))))
-     (if has-file
-         (list buf type desc disp)
-       (list buf type desc disp fname))))
-  (let ((has-file (buffer-file-name (get-buffer buffer))))
-    (if has-file
-        (progn
-          (with-current-buffer buffer
-            (when (and (buffer-modified-p)
-                       (y-or-n-p (format "Buffer `%s' is modified. Save before attaching? "
-                                         buffer)))
-              (save-buffer)))
-          (mml-attach-file has-file type description disposition))
-      (mml-attach-buffer buffer type description disposition filename))))
-
-(defun my-compose-mail-with-attachments (&optional arg)
-  "Prepare a message with current buffer as an attachment.
-With prefix ARG, attach all visible buffers instead."
-  (interactive "P")
-  (let* ((buffers (if arg
-                      (seq-uniq (mapcar #'window-buffer (window-list)))
-                    (list (current-buffer))))
-         (count (length buffers)))
-    (compose-mail)
-    (save-excursion
-      (rfc822-goto-eoh)
-      (forward-line)
-      (open-line 2)
-      (dolist (buffer buffers)
-        (mml-attach-buffer-or-file buffer)))))
-
 (defun my-rmail-mode-hook ()
   (setq-local preview-tailor-local-multiplier 0.6)
   (my/maybe-set-preview-master-local))
@@ -1255,7 +1196,7 @@ This keeps summary navigation commands in the summary window while making
     (save-excursion
       (message-add-header (format "X-Debbugs-Cc: %s" address))))
   :bind (:map message-mode-map
-              ("C-c RET a" . mml-attach-buffer-or-file)
+              ("C-c RET a" . czm-mail-attach-buffer-or-file)
               ("C-c C-f C-z" . my-message-insert-debbugs-cc))
   :custom
   (message-make-forward-subject-function #'message-forward-subject-fwd))
@@ -3534,6 +3475,7 @@ The content is escaped to prevent org syntax interpretation."
 
 (use-package-full czm-mail
   :repo-scan
+  :commands (czm-mail-attach-buffer-or-file czm-mail-compose-with-attachments)
   :hook ((rmail-mode message-mode) . czm-mail-setup)
   :ensure (:host github :repo "ultronozm/czm-mail.el" :depth nil)
   :bind
