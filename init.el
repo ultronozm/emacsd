@@ -2036,13 +2036,13 @@ back to `exec-path-from-shell-getenv' from local buffers."
   :config
   (diminish 'abbrev-mode "Ab")
   (diminish 'visual-line-mode)
-  (dolist (mode '(reftex-mode
-                  whitespace-mode))
-    (with-eval-after-load 'mode
-      (diminish mode)))
+  (with-eval-after-load 'reftex
+    (diminish 'reftex-mode))
+  (with-eval-after-load 'whitespace
+    (diminish 'whitespace-mode))
   (with-eval-after-load 'eldoc
     (diminish 'eldoc-mode))
-  (with-eval-after-load 'buffer-face-mode
+  (with-eval-after-load 'face-remap
     (diminish 'buffer-face-mode))
   (with-eval-after-load 'outline
     (diminish 'outline-minor-mode))
