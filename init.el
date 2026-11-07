@@ -3008,7 +3008,7 @@ before rendering whenever epdfinfo has lost them."
   (setq gt-langs '(da en fr de))
   (setq gt-default-translator
         (gt-translator
-         :taker (gt-taker :langs gt-langs :text 'paragraph :pick nil :prompt nil)
+         :taker (gt-taker :langs gt-langs :text 'paragraph)
          :engines (gt-google-engine)
          :render (gt-buffer-render)))
   (setopt gt-buffer-render-window-config
