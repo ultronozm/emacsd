@@ -17,6 +17,22 @@ Rename =init-settings-sample.el= to =init-settings.el= and personalize suitably.
 
 Be sure to add your Emacs executable to the PATH environment variable.
 
+* File collections and directory completion
+On a directory bookmark, =C-. p= completes files recursively below that
+directory, using =project-find-file-in=.  It stays inside the selected
+directory even when that directory belongs to a larger project.
+
+The =Doit logs= bookmark opens the named Filesets collection of
+=log-[0-9]+.org= files in =my-doit-dir=.  In that Dired buffer, =g=
+recomputes membership.  Use =M-x filesets-edit= to define other collections,
+=M-x filesets-dired= to display one, and =C-x r m= to bookmark it.
+These commands use local Emacs topic branches listed in
+=~/work/emacs-patches/working-branches.txt=.
+
+In Embark grep exports, =C-c C-p= starts staged Wgrep editing, with an
+explicit apply/abort step.  Built-in Grep Edit (=e=) changes source
+buffers immediately; save those buffers to write the changes to disk.
+
 * Some individual packages
 Most of the functionality of my config has been extracted into the following packages.
 
