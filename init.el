@@ -922,40 +922,6 @@ Leave the source buffer unchanged.  Select complete math expressions."
   (setq-local preview-tailor-local-multiplier 0.6)
   (my/maybe-set-preview-master-local))
 
-(defun my-rmail-store-link-to-last-message (file-name)
-  "Store an org link to the last message in FILE-NAME."
-  (let ((buffer (find-file-noselect file-name)))
-    (with-current-buffer buffer
-      (rmail-last-message)
-      (require 'org)
-      (org-store-link nil t))))
-
-(defun my-rmail-summary-output-and-store-link (&optional file-name n)
-  "Append message(s) to FILE-NAME and store an org link to the last one.
-This mirrors `rmail-summary-output' but also stores a link."
-  (interactive
-   (progn (require 'rmailout)
-          (list (rmail-output-read-file-name)
-                (prefix-numeric-value current-prefix-arg))))
-  (let ((target (or file-name rmail-default-file)))
-    (rmail-summary-output target n)
-    (my-rmail-store-link-to-last-message target)))
-
-(defun my-rmail-summary-goto-msg-and-select (&optional n nowarn)
-  "Go to message N and show it in the current window's Rmail buffer.
-This keeps summary navigation commands in the summary window while making
-`RET' replace the summary window with the main Rmail buffer."
-  (interactive
-   (list (and current-prefix-arg
-              (prefix-numeric-value current-prefix-arg))
-         nil))
-  (when (rmail-summary-goto-msg n nowarn t)
-    (let ((msg (rmail-summary-msg-number))
-          (buf (and (boundp 'rmail-buffer) rmail-buffer)))
-      (when (buffer-live-p buf)
-        (switch-to-buffer buf)
-        (rmail-show-message msg)))))
-
 (use-package-full rmail
   :ensure nil
   :defer t
@@ -1011,36 +977,21 @@ This keeps summary navigation commands in the summary window while making
   :config
   (with-eval-after-load 'rmailsum
     (define-key rmail-summary-mode-map "O"
-                #'my-rmail-summary-output-and-store-link)
+                #'czm-mail-rmail-summary-output-and-store-link)
     (define-key rmail-summary-mode-map (kbd "RET")
-                #'my-rmail-summary-goto-msg-and-select))
+                #'czm-mail-rmail-summary-visit-message))
   (defun my-always-enable-rmail-font-lock (&rest _)
     "Ensure font-lock-mode is enabled after rmail runs."
     ;; Check we're actually in rmail-mode, in case rmail errored out.
     (when (derived-mode-p 'rmail-mode)
       (font-lock-mode 1)))
   (advice-add 'rmail :after #'my-always-enable-rmail-font-lock)
-  (defun my-display-buffer-rmail-unsent-p (buffer-or-name _action)
-    "Return non-nil for compose buffers opened from Rmail."
-    (let ((name (if (bufferp buffer-or-name)
-                    (buffer-name buffer-or-name)
-                  buffer-or-name)))
-      (and (stringp name)
-           (or (string-prefix-p "*unsent" name)
-               (string= name "*mail*"))
-           (with-current-buffer (window-buffer (selected-window))
-             (derived-mode-p 'rmail-mode 'rmail-summary-mode)))))
   (add-to-list 'display-buffer-alist
-               '(my-display-buffer-rmail-unsent-p
+               '(czm-mail-rmail-compose-buffer-p
                  display-buffer-same-window
                  (inhibit-same-window . nil)))
-  (defun my-rmail-summary-rmail-buffer-p (buffer _action)
-    (let ((buf (get-buffer buffer)))
-      (and (buffer-live-p buf)
-           (boundp 'rmail-buffer)
-           (eq buf rmail-buffer))))
   (defvar my-rmail-summary-silent-display-rule
-    '((and my-rmail-summary-rmail-buffer-p
+    '((and czm-mail-rmail-message-buffer-p
            (this-command
             . (rmail-summary-next-msg
                rmail-summary-previous-msg
