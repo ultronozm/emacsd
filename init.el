@@ -1020,21 +1020,6 @@ Leave the source buffer unchanged.  Select complete math expressions."
 (use-package-full message
   :ensure nil
   :mode ("\\*message\\*-[0-9]\\{8\\}-[0-9]\\{6\\}\\'" . message-mode)
-  :config
-  (defvar-keymap my-message-debbugs-cc-minibuffer-map
-    :parent minibuffer-local-map
-    "TAB" #'mail-abbrev-insert-alias)
-  (defun my-message-insert-debbugs-cc (address)
-    "Insert an X-Debbugs-Cc header with ADDRESS."
-    (interactive
-     (list (let ((minibuffer-local-map my-message-debbugs-cc-minibuffer-map))
-             (read-string "X-Debbugs-Cc: " nil nil
-                          "bug-gnu-emacs@gnu.org"))))
-    (save-excursion
-      (message-add-header (format "X-Debbugs-Cc: %s" address))))
-  :bind (:map message-mode-map
-              ("C-c RET a" . czm-mail-attach-buffer-or-file)
-              ("C-c C-f C-z" . my-message-insert-debbugs-cc))
   :custom
   (message-make-forward-subject-function #'message-forward-subject-fwd))
 
@@ -2578,9 +2563,12 @@ its component modes to their previous states."
         ("S" . czm-mail-refile-and-store-link))
   (:map message-mode-map
         ("TAB" . czm-mail-message-tab)
-        ("C-c C-a" . czm-mail-insert-diff-as-attachment))
+        ("C-c C-a" . czm-mail-insert-diff-as-attachment)
+        ("C-c RET a" . czm-mail-attach-buffer-or-file)
+        ("C-c C-f C-z" . czm-mail-message-insert-debbugs-cc))
   :custom
   (czm-mail-refile-file (expand-file-name "scheduled.rmail" my-mail-folder))
+  (czm-mail-debbugs-cc-default "bug-gnu-emacs@gnu.org")
   :config
   (czm-mail-setup))
 
