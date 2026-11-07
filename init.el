@@ -3831,40 +3831,6 @@ enters `lisp-interaction-mode' right after startup, so a bare
   :config
   (add-to-list 'warning-suppress-types '(llm)))
 
-(use-package-full llm-tool-collection
-  :defer t
-  :after llm
-  :ensure (:host github
-                 :repo "ultronozm/llm-tool-collection"
-                 :depth nil
-                 :remotes ("origin" ("upstream" :repo "skissue/llm-tool-collection"))))
-
-(use-package-full ai-org-chat
-  :repo-scan
-  :ensure (:host github :repo "ultronozm/ai-org-chat.el"
-                 :inherit nil
-                 :depth nil)
-  :defer t
-  :bind
-  (:map global-map
-        ("s-/" . ai-org-chat-new))
-  (:map ai-org-chat-minor-mode-map
-        ("s-<return>" . ai-org-chat-respond)
-        ("C-c n" . ai-org-chat-branch)
-        ("C-c e" . ai-org-chat-compare))
-  :custom
-  (ai-org-chat-user-name my-first-name)
-  (ai-org-chat-dir my-scratch-gpt-dir)
-  (ai-org-chat-content-wrapper #'ai-org-chat--wrap-xml)
-  (ai-org-chat-default-model "sonnet 5")
-  :config
-  (add-hook 'llm-tool-collection-post-define-functions #'ai-org-chat-register-tool-spec)
-  (mapcar #'ai-org-chat-register-tool-spec (llm-tool-collection-get-all))
-  (ai-org-chat-select-model ai-org-chat-default-model)
-  (add-hook 'ai-org-chat-response-finished-functions
-            #'ai-org-chat-auto-format-response
-            t))
-
 (use-package-full gptel
   :ensure (:host github :repo "ultronozm/gptel"
                  :remotes ("origin" ("upstream" :repo "karthink/gptel")))
@@ -3982,77 +3948,6 @@ If `DEVICE-NAME' is provided, it will be used instead of prompting the user."
 (with-eval-after-load 'whisper
   (ignore-errors
     (rk/apply-default-audio-device)))
-
-;; I use the following functions to provide context to ai-org-chat
-
-(defun my/agenda-for-today ()
-  "Return string containing agenda for today."
-  (interactive)
-  (save-window-excursion
-    (require 'org-agenda)
-    (let ((org-agenda-span 'day)
-          (org-agenda-prefix-format
-           '((agenda . "  %-12:c%?-12t%6e  %s"))))
-      (org-agenda nil "a")
-      (buffer-substring-no-properties (point-min) (point-max)))))
-
-(defun my/current-date-and-time ()
-  "Return string describing current date and time."
-  (format-time-string "%A, %B %d, %Y at %I:%M %p"))
-
-(defun my/agenda-for-week ()
-  "Return string containing full agenda for the next seven days."
-  (interactive)
-  (save-window-excursion
-    (require 'org-agenda)
-    (let ((org-agenda-span 'day)
-          (org-agenda-start-on-weekday nil) ; start from today regardless of weekday
-          (org-agenda-start-day (format-time-string "%Y-%m-%d"))
-          (org-agenda-ndays 7)
-          (org-agenda-prefix-format
-           '((agenda . "  %-12:c%?-12t%6e  %s"))))
-      (org-agenda nil "a")
-      (buffer-substring-no-properties (point-min) (point-max)))))
-
-(defun my/filter-diary-contents ()
-  "Return diary contents without holiday entries."
-  (with-temp-buffer
-    (insert-file-contents diary-file)
-    (goto-char (point-min))
-    (keep-lines "^[^&]" (point-min) (point-max))
-    (buffer-string)))
-
-(defun my/with-filtered-diary (fn)
-  "Execute FN with a filtered version of the diary.
-Temporarily creates and uses a diary file without holiday entries."
-  (let ((filtered-contents (my/filter-diary-contents)))
-    (with-temp-file "/tmp/temp-diary"
-      (insert filtered-contents))
-    (let ((diary-file "/tmp/temp-diary"))
-      (funcall fn))))
-
-(defun my/projects-for-year ()
-  "Return string containing the trips/events agenda for next year.
-Skips empty days and diary holidays."
-  (interactive)
-  (save-window-excursion
-    (require 'org-agenda)
-    (let ((trips-file (my-doit-file "trips.org")))
-      (unless trips-file
-        (user-error "Set my-doit-dir in init-settings.el to use this command"))
-      (let ((org-agenda-files (list trips-file))
-            (org-agenda-span 365)
-            (org-agenda-start-on-weekday nil)
-            (org-agenda-start-day (format-time-string "%Y-%m-%d"))
-            (org-agenda-prefix-format
-             '((agenda . "  %-12:c%?-12t%6e  %s")))
-            (org-agenda-include-diary t)
-            (diary-show-holidays-flag nil)
-            (org-agenda-show-all-dates nil))
-        (my/with-filtered-diary
-         (lambda ()
-           (org-agenda nil "a")
-           (buffer-substring-no-properties (point-min) (point-max))))))))
 
 (use-package-full content-quoter
   :repo-scan
