@@ -4125,8 +4125,7 @@ instead of toggling."
 (defun czm-c-mode-common-hook ()
   (c-add-style "llvm4" my/c-style-llvm4)
   (c-set-style "llvm4")
-  (set-fill-column 120)
-  (setq next-error-function #'flymake-goto-next-error))
+  (set-fill-column 120))
 
 (use-package-full cc-mode
   :ensure nil
