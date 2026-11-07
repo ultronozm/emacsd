@@ -1001,12 +1001,7 @@ positions you navigated to during the Ediff session."
   :ensure nil
   :defer t
   :config
-  ;; Use a login shell remotely so PATH/tool setup is available to Eglot/LSP.
-  ;; Keep startup files quiet: any output from shell init can break TRAMP parsing.
-  ;; If TRAMP login gets flaky, revisit `tramp-remote-shell-args` first.
-  (setq tramp-default-remote-shell "/bin/bash"
-        tramp-remote-shell-args '("-lc")
-        tramp-verbose 1
+  (setq tramp-verbose 1
         tramp-use-connection-share nil)
   (add-to-list 'tramp-remote-path 'tramp-own-remote-path)
 
