@@ -73,16 +73,6 @@
                      :inherit t :depth treeless :pin t :ref
                      "347525024f319ab50735ef324e8900aecda3724c" :id
                      annotate :type git))
- (auctex :source "elpaca-menu-lock-file" :recipe
-         (:source nil :package "auctex" :id auctex :host nil :repo
-                  "https://git.savannah.gnu.org/git/auctex.git" :depth
-                  nil :inherit nil :build
-                  ((:before elpaca-build-link my-elpaca-build-auctex-info)
-                   (:not elpaca-build-docs))
-                  :files
-                  ("*.el" "doc/*.info*" "doc/dir" "etc" "images" "latex" "style")
-                  :type git :ref
-                  "9316f5c71df63322eb54b0e536b63756dc7f8c76"))
  (avy :source "elpaca-menu-lock-file" :recipe
       (:package "avy" :repo "abo-abo/avy" :fetcher github :files
                 ("*.el" "*.el.in" "dir" "*.info" "*.texi" "*.texinfo"

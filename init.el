@@ -1087,6 +1087,14 @@ would only freeze them at stale commits.  Matched against a recipe's
 ;; remotes, list "origin" first so Elpaca's `:branch' checkout tracks the
 ;; fork branch rather than an upstream/alternate remote.
 
+(defcustom my-elpaca-unlocked-packages '("auctex")
+  "Packages omitted from `elpaca-lock-file' whoever owns their repo.
+These are checkouts whose branch is a local integration of topic branches
+\(see bin/update-auctex-working in ~/work/emacs-patches).  A pinned ref
+would be a commit that exists only in that checkout."
+  :type '(repeat string)
+  :group 'elpaca)
+
 (defun my-elpaca-own-recipe-p (recipe)
   "Return non-nil when RECIPE's :repo is owned per `my-elpaca-unlocked-owners'.
 Matches \"owner/name\" or a full URL on any forge; the leading boundary
@@ -1106,11 +1114,13 @@ the lock file."
 (defun my-elpaca-lock-file-skip-own (e)
   "Return nil to omit E from the lock file.
 For `elpaca-lock-file-functions'.  Omits the user's own packages (which
-track their branch tips, see `my-elpaca-unlocked-owners') and the
+track their branch tips, see `my-elpaca-unlocked-owners'), locally
+integrated checkouts (see `my-elpaca-unlocked-packages') and the
 bootstrap packages (see `my-elpaca-bootstrap-recipe-p'), so that a lock
 sync cannot move them to a stale pin."
   (let ((recipe (elpaca<-recipe e)))
     (not (or (my-elpaca-own-recipe-p recipe)
+             (member (plist-get recipe :package) my-elpaca-unlocked-packages)
              (my-elpaca-bootstrap-recipe-p recipe)))))
 
 (add-hook 'elpaca-lock-file-functions #'my-elpaca-lock-file-skip-own)
@@ -3267,6 +3277,13 @@ complete document rather than just a previewed region."
    ,(concat "INSTALL_INFO=" (shell-quote-argument elpaca-install-info-executable))
    "elpa" "doc/dir"))
 
+;; AUCTeX is a development checkout, not a plain upstream install.  Elpaca
+;; clones Savannah once and never re-clones an existing directory; daily use
+;; is the generated `working' branch of that clone, rebuilt from topic
+;; branches by bin/update-auctex-working in ~/work/emacs-patches.  So the
+;; recipe names no :branch, and the package is kept out of the lock file
+;; (`my-elpaca-unlocked-packages').  On a new machine, run bin/clone-repos
+;; and then that script before the first start.
 (use-package-full latex
   :ensure `(auctex
             :host nil
