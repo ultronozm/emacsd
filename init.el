@@ -3553,9 +3553,7 @@ Used in `repeat-mode'."
         ("C-c p f" . czm-tex-edit-fractionify-region)
         ;; ("C-c p b" . czm-tex-edit-enlarge-parentheses)
         ("C-c p h" . czm-tex-edit-split-equation)
-        ("C-<return>" . czm-tex-edit-return)
-        ;; ("$" . czm-tex-edit-insert-dollar-or-wrap-region) ; not necessary w/ electric-pair-mode?
-        ("\"" . czm-tex-edit-insert-quote-or-wrap-region))
+        ("C-<return>" . czm-tex-edit-return))
   :config
   (czm-tex-edit-define-color-functions-and-bindings
    "C-c t c"
