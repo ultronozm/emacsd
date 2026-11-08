@@ -2589,11 +2589,7 @@ enters `lisp-interaction-mode' right after startup, so a bare
   :defer t
   :init
   (setopt shell-maker-transcript-default-path
-          (my/agent-shell-transcripts-dir))
-  (setopt shell-maker-transcript-default-filename
-          (lambda ()
-            (format "%s--transcript.txt"
-                    (format-time-string "%Y%m%dT%H%M%S")))))
+          (my/agent-shell-transcripts-dir)))
 
 (use-package-full acp
   :ensure (:host github :repo "xenodium/acp.el"
