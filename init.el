@@ -1872,7 +1872,7 @@ startup) from dragging flycheck and package-lint into startup."
 (use-package embark
   :repo-scan
   :ensure (:host github
-                 :repo "ultronozm/embark"
+                 :repo "ultronozm/embark" :branch "working"
                  :remotes ("origin" ("upstream" :repo "oantolin/embark"))
                  :depth nil
                  :inherit nil)
@@ -1893,22 +1893,13 @@ startup) from dragging flycheck and package-lint into startup."
 
 (use-package embark-consult
   :ensure (:host github
-                 :repo "ultronozm/embark"
+                 :repo "ultronozm/embark" :branch "working"
                  :files ("embark-consult.el")
                  :remotes ("origin" ("upstream" :repo "oantolin/embark"))
                  :depth nil
                  :inherit nil)
   ;; only need to install it, embark loads it after consult if found
   :after (embark consult))
-
-(defun my-embark-copy-library-path (library)
-  "Copy the file path of Emacs Lisp LIBRARY to the kill ring."
-  (interactive "sLocate library: ")
-  (let ((path (find-library-name library)))
-    (unless path
-      (user-error "Cannot locate library `%s'" library))
-    (kill-new path)
-    (message "%s" path)))
 
 (defun my-embark--insert-target-finder-before (finder before)
   "Insert FINDER in `embark-target-finders' before BEFORE."
@@ -1926,7 +1917,6 @@ startup) from dragging flycheck and package-lint into startup."
           (nreverse result))))
 
 (with-eval-after-load 'embark
-  (keymap-set embark-library-map "W" #'my-embark-copy-library-path)
   (autoload 'project-find-file-in "project" nil t)
   (keymap-set embark-file-map "p" #'project-find-file-in)
   (keymap-set embark-bookmark-map "p" #'project-find-file-in)
