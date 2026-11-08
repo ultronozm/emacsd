@@ -3269,24 +3269,17 @@ The value of `calc-language` is restored after BODY has been processed."
   (add-hook 'diff-hl-mode-hook #'my/diff-hl-mode-hook)
   (setopt diff-hl-goto-hunk-old-revisions t)
   (setopt diff-hl-show-staged-changes nil)
-  (set-face-attribute 'diff-hl-insert nil
-                      :background "#00ff00"
-                      :foreground "#00ff00")
-  (set-face-attribute 'diff-hl-delete nil
-                      :background "#ff0000"
-                      :foreground "#ff0000")
-  (set-face-attribute 'diff-hl-change nil
-                      :background "#ff00ff"
-                      :foreground "#ff00ff")
-  (set-face-attribute 'diff-hl-reference-insert nil
-                      :background "#008800"
-                      :foreground "#008800")
-  (set-face-attribute 'diff-hl-reference-delete nil
-                      :background "#880000"
-                      :foreground "#880000")
-  (set-face-attribute 'diff-hl-reference-change nil
-                      :background "#880088"
-                      :foreground "#880088"))
+  (let ((red "#ff0000") (dark-red "#880000")
+        (green "#00ff00") (dark-green "#008800")
+        (magenta "#ff00ff") (dark-magenta "#880088"))
+    (cl-flet ((set-diff-hl-face (face color)
+                (set-face-attribute face nil :background color :foreground color)))
+      (set-diff-hl-face 'diff-hl-insert green)
+      (set-diff-hl-face 'diff-hl-delete red)
+      (set-diff-hl-face 'diff-hl-change magenta)
+      (set-diff-hl-face 'diff-hl-reference-insert dark-green)
+      (set-diff-hl-face 'diff-hl-reference-delete dark-red)
+      (set-diff-hl-face 'diff-hl-reference-change dark-magenta))))
 
 (use-package-full repo-scan
   :repo-scan
