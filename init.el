@@ -3332,20 +3332,6 @@ complete document rather than just a previewed region."
         (add-to-list 'TeX-fold-auto-reveal-commands cmd))))
   (advice-add 'text-scale-adjust :after (lambda (&rest _) (preview-clearout-buffer)))
   (advice-add 'global-text-scale-adjust :after (lambda (&rest _) (preview-clearout-buffer)))
-  (defun czm-tex-font-fold-advice (&rest _)
-    "Advice to fold macros after `TeX-font' is called."
-    (when TeX-fold-mode
-      (save-excursion
-        (when (looking-at "}")
-          (forward-char))
-        (when (looking-back "[{}]" (- (point) 1))
-          (backward-sexp))
-        (let ((macro-start (point)))
-          (forward-sexp)
-          (font-lock-ensure macro-start (point))
-          (goto-char macro-start)
-          (TeX-fold-macro)))))
-  (advice-add 'TeX-font :after #'czm-tex-font-fold-advice)
   :hook
   (LaTeX-mode . my-LaTeX-mode-setup)
   (TeX-mode . prettify-symbols-mode)
