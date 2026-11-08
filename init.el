@@ -265,6 +265,10 @@ work as in `eval-expression'."
   "j" #'windmove-down
   "k" #'windmove-up
   "l" #'windmove-right
+  "H" #'windmove-swap-states-left
+  "J" #'windmove-swap-states-down
+  "K" #'windmove-swap-states-up
+  "L" #'windmove-swap-states-right
   "0" #'delete-window
   "1" #'delete-other-windows
   "2" #'split-window-below
