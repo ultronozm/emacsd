@@ -1250,7 +1250,9 @@ back to `exec-path-from-shell-getenv' from local buffers."
   :bind
   (("C-'" . avy-goto-char-timer)
    ("C-;" . avy-goto-line)
-   ("C-c g" . avy-goto-line)))
+   ("C-c g" . avy-goto-line)
+   :map isearch-mode-map
+   ("M-j" . avy-isearch)))
 
 (use-package czm-misc
   :commands (czm-misc-slugify czm-misc-slugify-region
