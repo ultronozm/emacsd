@@ -1266,26 +1266,26 @@ back to `exec-path-from-shell-getenv' from local buffers."
 
 (use-package czm-misc
   :commands (czm-misc-slugify czm-misc-slugify-region
-             czm-misc-reload-elisp-dir
-             czm-misc-copy-file-name-line-number-at-point)
+                              czm-misc-reload-elisp-dir
+                              czm-misc-copy-file-name-line-number-at-point)
   :repo-scan
   :ensure (:host github :repo "ultronozm/czm-misc.el"
                  :depth nil
                  :inherit nil)
   :bind (("s-@" . czm-misc-split-window-below-variant)
-	 ("s-#" . czm-misc-split-window-right-variant)
-	 ("s-4" . czm-misc-double-split-window-below-and-delete)
-	 ("s-5" . czm-misc-double-split-window-right-and-delete)
-	 ("s-6" . czm-misc-delete-indentation-nil)
-	 ("s-7" . czm-misc-delete-indentation-t)
-	 ("C-w" . czm-misc-kill-or-delete-region)
-	 ("C-x c" . czm-misc-clone-indirect-buffer-same-window)
-	 ("M-o" . czm-misc-split-line-below)
-	 ("C-S-SPC" . czm-misc-delete-horizontal-space-on-line)
-	 ("s-j" . czm-misc-avy-jump)
-	 ("s-c" . czm-misc-avy-copy)
-	 ("C-x j" . czm-misc-dired-popup)
-	 (:map minibuffer-local-map
+         ("s-#" . czm-misc-split-window-right-variant)
+         ("s-4" . czm-misc-double-split-window-below-and-delete)
+         ("s-5" . czm-misc-double-split-window-right-and-delete)
+         ("s-6" . czm-misc-delete-indentation-nil)
+         ("s-7" . czm-misc-delete-indentation-t)
+         ("C-w" . czm-misc-kill-or-delete-region)
+         ("C-x c" . czm-misc-clone-indirect-buffer-same-window)
+         ("M-o" . czm-misc-split-line-below)
+         ("C-S-SPC" . czm-misc-delete-horizontal-space-on-line)
+         ("s-j" . czm-misc-avy-jump)
+         ("s-c" . czm-misc-avy-copy)
+         ("C-x j" . czm-misc-dired-popup)
+         (:map minibuffer-local-map
                ("C-c d" . czm-misc-insert-date)
                ("C-c s" . czm-misc-yank-slug)))
   :init
@@ -3071,8 +3071,6 @@ The value of `calc-language` is restored after BODY has been processed."
     (keymap-set diff-mode-map "C-c d" #'czm-vc-diff-dired-changed-files))
   (with-eval-after-load 'embark
     (czm-vc-embark-setup)))
-
-
 
 (use-package transient
   :ensure t
