@@ -1901,21 +1901,6 @@ startup) from dragging flycheck and package-lint into startup."
   ;; only need to install it, embark loads it after consult if found
   :after (embark consult))
 
-(defun my-embark--insert-target-finder-before (finder before)
-  "Insert FINDER in `embark-target-finders' before BEFORE."
-  (setq embark-target-finders
-        (let ((finders (remq finder embark-target-finders))
-              (result nil)
-              (inserted nil))
-          (dolist (fn finders)
-            (when (and (not inserted) (eq fn before))
-              (push finder result)
-              (setq inserted t))
-            (push fn result))
-          (unless inserted
-            (push finder result))
-          (nreverse result))))
-
 (with-eval-after-load 'embark
   (autoload 'project-find-file-in "project" nil t)
   (keymap-set embark-file-map "p" #'project-find-file-in)
@@ -3096,10 +3081,7 @@ The value of `calc-language` is restored after BODY has been processed."
   (with-eval-after-load 'diff-mode
     (keymap-set diff-mode-map "C-c d" #'czm-vc-diff-dired-changed-files))
   (with-eval-after-load 'embark
-    (czm-vc-embark-setup)
-    (my-embark--insert-target-finder-before
-     #'czm-vc-embark-target-git-commit-at-point
-     #'embark-target-identifier-at-point)))
+    (czm-vc-embark-setup)))
 
 
 
