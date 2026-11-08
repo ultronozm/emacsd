@@ -3605,11 +3605,9 @@ Used in `repeat-mode'."
         ;; ("C-c t a" . czm-tex-edit-alertify) ;; add to TeX-font?
         ;; ("C-c t l" . czm-tex-edit-underline)
         ;; ("C-c t u" . czm-tex-edit-unemphasize)
-        ("C-c t e" . czm-tex-edit-external-document-link)
         ;; ("C-c p e" . czm-tex-edit-repeat-most-recent-equation)
         ;; ("C-c p d" . czm-tex-edit-repeat-line-contents)
         ;; ("C-c p r" . czm-tex-edit-repeat-region)
-        ("C-c p s" . czm-tex-edit-substackify)
         ;; ("C-c p i" . czm-tex-edit-yank-interior-delete-delim)
         ("C-c p f" . czm-tex-edit-fractionify-region)
         ;; ("C-c p b" . czm-tex-edit-enlarge-parentheses)
@@ -3703,11 +3701,6 @@ Used in `repeat-mode'."
   :after latex
   :config
   (repeat-mode 1)
-  (defun czm-tex-jump-back-with-breadcrumb ()
-    (interactive)
-    (save-excursion (insert "<++>"))
-    (call-interactively #'tex-parens-backward-down-list))
-  (add-to-list 'preview-auto-reveal-commands #'czm-tex-jump-back-with-breadcrumb)
   (bind-keys
    :map tex-parens-structural-edit-map
    ("n" . tex-parens-forward-list)
@@ -3741,7 +3734,6 @@ Used in `repeat-mode'."
    LaTeX-mode-map
    ("M-i" . tex-parens-mark-inner)
    ("s-j" . tex-parens-avy-jump-to-math)
-   ("C-M-j" . czm-tex-jump-back-with-breadcrumb)
    ("s-c" . tex-parens-avy-copy-math)
    ("s-e" . tex-parens-end-of-list)
    ("s-a" . tex-parens-beginning-of-list)
