@@ -2098,42 +2098,6 @@ in all current and future PDF buffers."
     (when rfloc
       (org-refile nil nil rfloc))))
 
-(defvar my/last-src-language "elisp"
-  "The most recently used language in source blocks.")
-
-(defun my/org-insert-block-with-yank (block-type &optional language)
-  "Insert an org block of BLOCK-TYPE with yanked content.
-If LANGUAGE is provided, use it for source blocks.
-Automatically clean up extra newlines at boundaries and escape org syntax."
-  (require 'org-src)
-  (push-mark)
-  (let* ((raw-content (string-trim (current-kill 0)))
-         (escaped-content (org-escape-code-in-string raw-content)))
-    (if (equal block-type "src")
-        (progn
-          (setq my/last-src-language language)
-          (insert (format "#+begin_src %s\n%s\n#+end_src" language escaped-content)))
-      (insert (format "#+begin_%s\n%s\n#+end_%s" block-type escaped-content block-type)))
-    (org-edit-special)
-    (org-edit-src-exit)
-    (forward-line 2)
-    (newline)))
-
-(defun my/org-insert-example-with-yank ()
-  "Insert an example block with yanked content.
-The content is escaped to prevent org syntax interpretation."
-  (interactive)
-  (my/org-insert-block-with-yank "example"))
-
-(defun my/org-insert-src-with-yank (language)
-  "Insert a source block with yanked content and specified LANGUAGE.
-The content is escaped to prevent org syntax interpretation."
-  (interactive
-   (list (read-string (format "Language (%s): " my/last-src-language)
-                      nil nil my/last-src-language)))
-  (my/org-insert-block-with-yank "src" language))
-
-
 (defun czm-org-preview-setup ()
   "Set up org-mode buffer for use with preview-auto-mode."
   (my/maybe-set-preview-master-local)
@@ -2206,9 +2170,7 @@ its component modes to their previous states."
              (insert "#+end_src")
              (newline))))
         ("M-{" . org-backward-paragraph)
-        ("M-}" . org-forward-paragraph)
-        ("C-c C-' e" . my/org-insert-example-with-yank)
-        ("C-c C-' s" . my/org-insert-src-with-yank))
+        ("M-}" . org-forward-paragraph))
   (:repeat-map
    org-paragraph-repeat-map
    ("]" . org-forward-paragraph)
