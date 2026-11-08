@@ -3547,11 +3547,32 @@ Used in `repeat-mode'."
       (my/maybe-set-preview-master-local))
     (preview-auto-mode (if preview-auto-mode -1 1))))
 
+(defun my/preview-automatic-toggle ()
+  "Toggle AUCTeX's `preview-automatic-mode' with preview-auto's region policy.
+Turns off `preview-auto-mode' in this buffer, since the two would
+compete for the same TeX process."
+  (interactive)
+  (if preview-automatic-mode
+      (preview-automatic-mode -1)
+    (when preview-auto-mode
+      (preview-auto-mode -1))
+    (when (bound-and-true-p TeX-master)
+      (my/maybe-set-preview-master-local))
+    (preview-auto-prepare-buffer)
+    (setq-local preview-automatic-region-function #'preview-auto-region
+                preview-automatic-preview-function #'preview-auto-preview-region)
+    (preview-automatic-mode 1)))
+
+(defun my/preview-auto-setup ()
+  "Run `preview-auto-setup', then bind \\`C-c C-p C-a' to the new mode."
+  (preview-auto-setup)
+  (keymap-set LaTeX-mode-map "C-c C-p C-a" #'my/preview-automatic-toggle))
+
 (use-package-full preview-auto
   :repo-scan
   :ensure (:host github :repo "ultronozm/preview-auto.el" :depth nil)
   :after latex
-  :hook (LaTeX-mode . preview-auto-setup)
+  :hook (LaTeX-mode . my/preview-auto-setup)
   :init
   (keymap-global-set "H-r" #'my/preview-auto-mode-ensure-TeX-master)
   :config
