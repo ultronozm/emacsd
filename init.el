@@ -1943,11 +1943,7 @@ startup) from dragging flycheck and package-lint into startup."
         ("<up>" . nil)
         ("<remap> <scroll-up-command>" . pdf-view-scroll-up-or-next-page)
         ("<remap> <scroll-down-command>" . pdf-view-scroll-down-or-previous-page)
-        ("C-c g" . pdf-view-goto-page)
-        ([remap jump-to-register] . pdf-view-jump-to-register)
-        ([remap point-to-register] . pdf-view-position-to-register)
-        ("s-t" . pdf-view-jump-to-register)
-        ("s-T" . pdf-view-position-to-register))
+        ("C-c g" . pdf-view-goto-page))
   :config
   (add-to-list 'global-auto-revert-ignore-modes 'pdf-view-mode)
   (pdf-tools-install :no-query)
