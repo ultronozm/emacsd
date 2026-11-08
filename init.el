@@ -2448,18 +2448,14 @@ enters `lisp-interaction-mode' right after startup, so a bare
   :diminish " Co"
   :hook
   ((prog-mode LaTeX-mode git-commit-setup) . my/copilot-mode-maybe)
-  (emacs-lisp-mode . (lambda () (setq tab-width 1)))
-  (lean4-mode . (lambda () (setq tab-width 2)))
-  (c++-mode . (lambda () (setq tab-width 4)))
-  (rust-mode . (lambda () (setq tab-width 1)))
-  ;; (sage-shell:sage-mode . (lambda () (setq tab-width 4)))
-  (python-mode . (lambda () (setq tab-width 4)))
-  (sage-mode . (lambda () (setq tab-width 4)))
-  (LaTeX-mode . (lambda () (setq tab-width 2)))
   :config
   (add-to-list 'warning-suppress-types '(copilot copilot-exceeds-max-char))
-  (add-to-list 'copilot-indentation-alist '(emacs-lisp-mode 2))
-  (add-to-list 'copilot-indentation-alist '(lean4-mode 2))
+  (dolist (setting '((emacs-lisp-mode 2)
+                     (lean4-mode 2)
+                     (c++-mode c-basic-offset)
+                     (rust-mode rust-indent-offset)
+                     (LaTeX-mode LaTeX-indent-level)))
+    (setf (alist-get (car setting) copilot-indentation-alist) (cdr setting)))
   (with-eval-after-load 'copilot-nes
     (keymap-unset copilot-nes-mode-map "TAB")
     (keymap-unset copilot-nes-mode-map "C-TAB")
