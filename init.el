@@ -3290,7 +3290,6 @@ The value of `calc-language` is restored after BODY has been processed."
 
 ;;; edit-indirect
 
-
 (defun my/edit-indirect-setup ()
   (setq fill-column 999999)
   (setq-local dynexp-math-delimiters 'paren)
@@ -3308,7 +3307,7 @@ The value of `calc-language` is restored after BODY has been processed."
        (list (region-beginning) (region-end))
      (user-error "No active region")))
   (edit-indirect-region beg end t
-                       (if (fboundp 'LaTeX-mode) #'LaTeX-mode #'latex-mode)))
+                        (if (fboundp 'LaTeX-mode) #'LaTeX-mode #'latex-mode)))
 
 (use-package-full edit-indirect
   :ensure (:host github :repo "ultronozm/edit-indirect"
@@ -3387,10 +3386,10 @@ complete document rather than just a previewed region."
       (elpaca--fail e "AUCTeX manuals require makeinfo and install-info"))
     ;; The upstream target also generates version.texi and preview-dtxdoc.texi.
     (unless (zerop (car (elpaca--call-with-log
-                   e 0 "make"
-                   (concat "MAKEINFO=" (shell-quote-argument elpaca-makeinfo-executable))
-                   (concat "INSTALL_INFO=" (shell-quote-argument elpaca-install-info-executable))
-                   "doc/dir")))
+                         e 0 "make"
+                         (concat "MAKEINFO=" (shell-quote-argument elpaca-makeinfo-executable))
+                         (concat "INSTALL_INFO=" (shell-quote-argument elpaca-install-info-executable))
+                         "doc/dir")))
       (elpaca--fail e "Building AUCTeX Info manuals failed"))
     ;; Rediscover the generated files even if Elpaca cached the file list.
     (setf (elpaca<-files e) nil)
