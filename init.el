@@ -1071,15 +1071,6 @@ When a declaration specifies `:repo' but omits `:type', default to
       (expand-file-name "elpaca.lock"
                         (file-name-directory (file-truename user-init-file))))
 
-(defun my-elpaca--source-dir (e)
-  "Return E's source/repo directory across Elpaca struct versions."
-  (when e
-    (let ((accessor (cond
-                     ((fboundp 'elpaca<-source-dir) #'elpaca<-source-dir)
-                     ((fboundp 'elpaca<-repo-dir) #'elpaca<-repo-dir))))
-      (when accessor
-        (ignore-errors (funcall accessor e))))))
-
 (defcustom my-elpaca-unlocked-owners '("ultronozm")
   "Repo owners whose packages are omitted from `elpaca-lock-file'.
 These are repos the user maintains; locking them in `elpaca-lock-file'
@@ -1910,28 +1901,13 @@ startup) from dragging flycheck and package-lint into startup."
 
 ;;; pdf
 
-(defun my/pdf-tools-copy-server-into-build (elpaca)
-  "Copy pdf-tools server sources into ELPACA's build directory."
-  (let* ((source-dir (my-elpaca--source-dir elpaca))
-         (build-dir (elpaca<-build-dir elpaca))
-         (src (expand-file-name "server" source-dir))
-         (dst (expand-file-name "build/server" build-dir)))
-    (unless (file-directory-p src)
-      (error "pdf-tools: missing server sources: %s" src))
-    (when (file-exists-p dst)
-      (cond
-       ((file-symlink-p dst) (delete-file dst))
-       ((file-directory-p dst) (delete-directory dst t))
-       (t (delete-file dst))))
-    (make-directory (file-name-directory dst) t)
-    (copy-directory src dst t t t)
-    ;; Regenerate autotools outputs in the copied tree so builds do not depend
-    ;; on stale files like `aclocal-1.16' from the source checkout.
-    (when (executable-find "autoreconf")
-      (let ((default-directory dst))
-        (unless (zerop (call-process "autoreconf" nil "*elpaca pdf-tools autoreconf*" t "-i"))
-          (error "pdf-tools: autoreconf failed in %s" default-directory)))))
-  (elpaca-continue elpaca))
+(elpaca-defscript my/pdf-tools-copy-server-into-build (:type elisp :dir build)
+  (copy-directory ,(expand-file-name "server" (elpaca<-source-dir e))
+                  "build/server" nil t t))
+
+(elpaca-defscript my/pdf-tools-build-server (:type system :dir build)
+  ("sh" "-c" "cd build/server && exec ./autobuild -D -i \"$1\""
+   "sh" ,(elpaca<-build-dir e)))
 
 (use-package-full pdf-tools
   ;; :disabled
@@ -1944,10 +1920,11 @@ startup) from dragging flycheck and package-lint into startup."
                  :depth nil
                  :inherit nil
                  ;; :remotes (("orgtre" :repo "orgtre/pdf-tools"))
-                 ;; pdf-tools builds `epdfinfo' from `build/server'.  Copy the
-                 ;; server tree into `builds/' so autotools writes there instead
-                 ;; of through Elpaca's symlinks into `repos/'.
-                 :build (:after elpaca-build-link my/pdf-tools-copy-server-into-build))
+                 ;; Keep native build products out of the source checkout.
+                 ;; -D uses the installed dependencies without prompting.
+                 :build (:after elpaca-build-link
+                                my/pdf-tools-copy-server-into-build
+                                my/pdf-tools-build-server))
   :custom
   (TeX-view-program-selection '((output-pdf "PDF Tools")))
   (pdf-view-midnight-colors '("#DCDCCC" . "#383838"))
