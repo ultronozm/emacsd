@@ -3282,22 +3282,11 @@ complete document rather than just a previewed region."
   (let ((TeX-current-process-region-p nil))
     (call-interactively #'TeX-view)))
 
-(defun my-elpaca-build-auctex-info (e)
-  "Build AUCTeX Info manuals and their directory before linking package E."
-  (let ((default-directory (elpaca<-source-dir e)))
-    (unless (and elpaca-makeinfo-executable elpaca-install-info-executable)
-      (elpaca--fail e "AUCTeX manuals require makeinfo and install-info"))
-    ;; The upstream target also generates version.texi and preview-dtxdoc.texi.
-    (unless (zerop (car (elpaca--call-with-log
-                         e 0 "make"
-                         (concat "MAKEINFO=" (shell-quote-argument elpaca-makeinfo-executable))
-                         (concat "INSTALL_INFO=" (shell-quote-argument elpaca-install-info-executable))
-                         "doc/dir")))
-      (elpaca--fail e "Building AUCTeX Info manuals failed"))
-    ;; Rediscover the generated files even if Elpaca cached the file list.
-    (setf (elpaca<-files e) nil)
-    (elpaca-note e "AUCTeX Info compiled and indexed")
-    (elpaca-continue e)))
+(elpaca-defscript my-elpaca-build-auctex-info (:type system)
+  ("make"
+   ,(concat "MAKEINFO=" (shell-quote-argument elpaca-makeinfo-executable))
+   ,(concat "INSTALL_INFO=" (shell-quote-argument elpaca-install-info-executable))
+   "elpa" "doc/dir"))
 
 (use-package-full latex
   :ensure `(auctex
