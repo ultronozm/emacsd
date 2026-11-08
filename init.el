@@ -1503,6 +1503,7 @@ back to `exec-path-from-shell-getenv' from local buffers."
   :hook (Info-selection . info-colors-fontify-node))
 
 (use-package ace-window
+  :defer 5
   :config
   ;; https://karthinks.com/software/emacs-window-management-almanac/#aw-select-the-completing-read-for-emacs-windows
   (defun ace-window-prefix ()
