@@ -1385,7 +1385,7 @@ back to `exec-path-from-shell-getenv' from local buffers."
   (interactive)
   (call-interactively
    (if (derived-mode-p 'LaTeX-mode 'latex-mode)
-       #'my-consult-document
+       #'czm-tex-ref-search-document
      #'consult-line)))
 
 (use-package consult
@@ -3254,28 +3254,6 @@ The value of `calc-language` is restored after BODY has been processed."
 
 ;;; latex
 
-(defun my-consult-document ()
-  "Search the current RefTeX document, excluding common.tex."
-  (interactive)
-  (require 'reftex)
-  (require 'consult)
-  (require 'seq)
-  (reftex-access-scan-info)
-  (let* ((files
-          (seq-remove
-           (lambda (file)
-             (and (stringp file)
-                  (equal (file-name-nondirectory file) "common.tex")))
-           (reftex-all-document-files)))
-         (buffers
-          (mapcar (lambda (file)
-                    (if (bufferp file)
-                        file
-                      (find-file-noselect file)))
-                  files)))
-    (consult-line-multi
-     (list :buffer-list buffers :sort nil :filter nil))))
-
 (defun my-LaTeX-mode-setup ()
   (turn-on-reftex)
   (apply #'LaTeX-add-environments
@@ -3374,7 +3352,7 @@ complete document rather than just a previewed region."
   (prog-mode . my/maybe-set-preview-master-local)
   :bind
   (:map LaTeX-mode-map
-        ("M-s l" . my-consult-document)
+        ("M-s l" . czm-tex-ref-search-document)
         ("C-c C-g" . czm-latex-calc-grab)
         ("C-c C-n" . nil) ; TeX-normal-mode
         ("C-c #" . nil)
@@ -3540,6 +3518,11 @@ Used in `repeat-mode'."
   :custom
   (czm-tex-ref-master-bib-file my-master-bib-file)
   (czm-tex-ref-rearrange-bib-entries t)
+  (czm-tex-ref-document-buffer-filter
+   (lambda (buffer)
+     (not (equal (file-name-nondirectory
+                  (or (buffer-file-name buffer) ""))
+                 "common.tex"))))
   (czm-tex-ref-labelable-environments '("align" "gather" "flalign" "multline" "lemma" "exercise" "example" "proposition" "corollary" "remark" "definition" "theorem" "eqnarray" "equation" "conjecture" "question" "figure" "table" "problem" "fact" "rem" "prop"))
   :bind
   (:map global-map
