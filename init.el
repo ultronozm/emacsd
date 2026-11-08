@@ -1961,10 +1961,10 @@ startup) from dragging flycheck and package-lint into startup."
   ;; :disabled
   :mode ("\\.pdf\\'" . pdf-view-mode)
   :ensure (:host github :repo "ultronozm/pdf-tools"
-                 ;; "origin" first so the branch tracks origin/fix/window-args
-                 ;; (our fork), not upstream/fix/window-args (vedang).
-                 :remotes ("origin" ("upstream" :repo "vedang/pdf-tools"))
-                 :branch "fix/window-args"
+                 ;; Local integration of alberti42/fork-pdf-tools, with our fixes.
+                 :remotes ("origin" ("upstream" :repo "vedang/pdf-tools")
+                           ("alberti" :repo "alberti42/fork-pdf-tools"))
+                 :branch "working"
                  :depth nil
                  :inherit nil
                  ;; :remotes (("orgtre" :repo "orgtre/pdf-tools"))
@@ -1993,7 +1993,7 @@ startup) from dragging flycheck and package-lint into startup."
   (add-to-list 'global-auto-revert-ignore-modes 'pdf-view-mode)
   (pdf-tools-install :no-query)
   (require 'pdf-occur)
-  ;; (add-hook 'pdf-view-mode-hook #'pdf-view-roll-minor-mode)
+  (add-hook 'pdf-view-mode-hook #'pdf-view-single-page-mode)
   )
 
 (defun my/pdf-annot-setup (_a)
@@ -2025,45 +2025,6 @@ startup) from dragging flycheck and package-lint into startup."
   :bind (:map pdf-view-mode-map
               ("C-c C-a e" . pdf-tools-org-extract-annotations)))
 
-(defvar czm--pdf-midnight-applied (make-hash-table :test #'equal)
-  "Map server file name to the epdfinfo queue its midnight colors were set on.")
-
-(defun czm--pdf-midnight-options ()
-  (list :render/foreground (or (car pdf-view-midnight-colors) "black")
-        :render/background (or (cdr pdf-view-midnight-colors) "white")
-        :render/gamma pdf-view-midnight-gamma
-        :render/gammabeforeinvert pdf-view-midnight-gamma-before-invert
-        :render/usecolors (if pdf-view-midnight-invert 2 1)))
-
-(defun czm--pdf-midnight-before-query (cmd &rest args)
-  "Re-apply midnight colors before rendering if the server lost them.
-epdfinfo keeps render options per open document, so they vanish when
-the document is closed (e.g., another buffer on the same file is
-killed) or the server restarts, while `pdf-view-midnight-minor-mode'
-stays on.  Track the queue each file was configured on, and set the
-options again before any render on a different queue or after a close."
-  (when (and global-pdf-view-midnight-minor-mode
-             (string-prefix-p "renderpage" (format "%s" cmd))
-             (stringp (car args)))
-    (let ((file (car args)))
-      ;; Replace a dead server's queue now, so the comparison sees it.
-      (pdf-info-process-assert-running)
-      (unless (and (gethash file czm--pdf-midnight-applied)
-                   (eq (gethash file czm--pdf-midnight-applied)
-                       pdf-info--queue))
-        (let ((pdf-info-asynchronous nil))
-          (apply #'pdf-info-setoptions file (czm--pdf-midnight-options)))
-        (puthash file pdf-info--queue czm--pdf-midnight-applied)))))
-
-(defun czm--pdf-midnight-forget (&optional file-or-buffer)
-  (ignore-errors
-    (remhash (pdf-info--normalize-file-or-buffer file-or-buffer)
-             czm--pdf-midnight-applied)))
-
-(with-eval-after-load 'pdf-info
-  (advice-add 'pdf-info-query :before #'czm--pdf-midnight-before-query)
-  (advice-add 'pdf-info-close :before #'czm--pdf-midnight-forget))
-
 (defun czm--pdf-view-set-midnight (enable)
   (condition-case err
       (pdf-view-midnight-minor-mode (if enable 1 -1))
@@ -2080,11 +2041,9 @@ options again before any render on a different queue or after a close."
 (define-minor-mode global-pdf-view-midnight-minor-mode
   "Toggle PDF-View-Midnight mode in all PDF buffers.
 When enabled, automatically turns on `pdf-view-midnight-minor-mode'
-in all current and future PDF buffers, and restores the colors
-before rendering whenever epdfinfo has lost them."
+in all current and future PDF buffers."
   :global t
   :init-value nil
-  (clrhash czm--pdf-midnight-applied)
   (dolist (buf (buffer-list))
     (with-current-buffer buf
       (when (derived-mode-p 'pdf-view-mode)
