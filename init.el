@@ -533,7 +533,7 @@ work as in `eval-expression'."
    ("s-p" . outline-previous-heading)
    ("s-q" . bury-buffer)
    ("s-s" . save-buffer)
-   ("s-u" . nil) ; content-quoter-dwim
+   ("s-u" . nil)
    ("s-v" . nil)
    ("s-w" . nil) ; delete frame
    ("s-x" . nil)
@@ -2576,7 +2576,6 @@ enters `lisp-interaction-mode' right after startup, so a bare
   :ensure (:host github :repo "ultronozm/content-quoter.el"
                  :depth nil
                  :inherit nil)
-  :bind ("s-u" . content-quoter-dwim)
   :defer t)
 
 ;;;; agent-shell
