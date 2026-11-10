@@ -3565,7 +3565,8 @@ compete for the same TeX process."
       (preview-automatic-mode -1)
     (when preview-auto-mode
       (preview-auto-mode -1))
-    (when (bound-and-true-p TeX-master)
+    (when (and (bound-and-true-p TeX-master)
+               (not (derived-mode-p 'tex-mode)))
       (my/maybe-set-preview-master-local))
     (preview-auto-prepare-buffer)
     (setq-local preview-automatic-region-function #'preview-auto-region
