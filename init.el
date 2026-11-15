@@ -2661,7 +2661,8 @@ Signal an error when `my-agent-shell-transcripts-dir' is unset."
             "OPENCODE_EXPERIMENTAL_OUTPUT_TOKEN_MAX" "128000"
             :inherit-env t)))
   (setopt agent-shell-transcript-file-path-function
-          #'my/agent-shell-transcript-file-path-function))
+          #'my/agent-shell-transcript-file-path-function)
+  (setopt agent-shell-context-sources nil))
 
 (with-eval-after-load 'agent-shell-markdown
   (defun my-agent-shell-open-pdf-internally (original file)
