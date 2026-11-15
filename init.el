@@ -1566,7 +1566,10 @@ When `switch-to-buffer-obey-display-actions' is non-nil,
 (use-package-full perfect-margin
   :defer t
   :diminish
-  :bind ("H-m" . perfect-margin-mode))
+  :bind ("H-m" . perfect-margin-mode)
+  :config
+  (add-to-list 'perfect-margin-force-regexps "\\`\\*info\\*")
+  (perfect-margin-margin-windows))
 
 (use-package easy-kill
   :bind
