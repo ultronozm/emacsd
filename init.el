@@ -668,9 +668,9 @@ work as in `eval-expression'."
 
 ;;; display
 
-(setq display-buffer-base-action
-      '((display-buffer-reuse-window display-buffer-same-window)
-        (inhibit-same-window . nil)))
+(setopt display-buffer-base-action
+        '((display-buffer-reuse-window display-buffer-same-window)
+          (inhibit-same-window . nil)))
 
 (add-to-list 'display-buffer-alist
              '("\\`\\*\\(?:.*-\\)?compilation\\*\\(?:<[^>]+>\\)?\\'"
