@@ -981,6 +981,13 @@ work as in `eval-expression'."
   (with-eval-after-load 'mairix
     (cl-pushnew '("Path" "p" "Path") mairix-widget-fields-list)))
 
+(use-package-full gnus-dired
+  :ensure nil
+  :defer 6
+  :config
+  (setopt gnus-dired-mail-mode 'message-user-agent)
+  (add-hook 'dired-mode-hook #'turn-on-gnus-dired-mode))
+
 ;;; quit
 
 (unless user-init-file
