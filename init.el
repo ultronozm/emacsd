@@ -2081,6 +2081,123 @@ in all current and future PDF buffers."
       (delete '("\\.\\(?:md\\|markdown\\|mkd\\|mdown\\|mkdn\\|mdwn\\)\\'" . markdown-ts-mode)
               auto-mode-alist))
 
+;;; Reading view for Markdown files
+
+(defconst my/markdown-view-lua
+  "-- Mark code, links, emphasis and headings with zero-width format
+-- characters.  Pandoc gives them no width, so tables stay aligned after
+-- Emacs removes the marks and applies faces.
+local C1, C2 = utf8.char(0x2062), utf8.char(0x2063)
+local L1, L2 = utf8.char(0x2060), utf8.char(0x2061)
+local E1, E2 = utf8.char(0x200C), utf8.char(0x200D)
+local urls = {}
+local function raw(s) return pandoc.RawInline('plain', s) end
+function Pandoc(doc)
+  doc = doc:walk({
+    Code = function(el) return raw(C1 .. el.text .. C2) end,
+    Link = function(el)
+      table.insert(urls, el.target)
+      local text = {}
+      for _, x in ipairs(el.content) do
+        table.insert(text, x.t == 'RawInline' and x.text or pandoc.utils.stringify(x))
+      end
+      return raw(L1 .. table.concat(text) .. L2)
+    end,
+    Emph = function(el) return {raw(E1)} .. el.content .. {raw(E2)} end,
+    Header = function(el)
+      return pandoc.Para({raw(string.rep('#', el.level) .. ' ')} .. el.content)
+    end,
+  })
+  doc.blocks:insert(pandoc.RawBlock('plain', utf8.char(0x2064) .. table.concat(urls, '\\n')))
+  return doc
+end
+"
+  "Pandoc Lua filter used by `my/markdown-view'.")
+
+(defface my/markdown-view-code '((t :inherit font-lock-constant-face))
+  "Face for inline code in `my/markdown-view-mode'.")
+
+(define-derived-mode my/markdown-view-mode special-mode "MD-View"
+  "Read-only view of a Markdown file rendered by `my/markdown-view'."
+  (setq-local truncate-lines t))
+
+(defun my/markdown-view--follow (button)
+  "Open the target of link BUTTON."
+  (let ((url (button-get button 'my-url)))
+    (cond
+     ((string-match-p "\\`[a-z]+:" url) (browse-url url))
+     ((string-prefix-p "#" url) (message "Anchor %s" url))
+     (t (let ((line (and (string-match "#L\\([0-9]+\\)\\'" url)
+                         (string-to-number (match-string 1 url))))
+              (path (car (split-string url "#"))))
+          (find-file-other-window (expand-file-name path default-directory))
+          (when line
+            (goto-char (point-min))
+            (forward-line (1- line))))))))
+
+(defun my/markdown-view--marks (open close fn)
+  "Remove each OPEN...CLOSE pair and call FN on the enclosed region."
+  (goto-char (point-min))
+  (while (search-forward open nil t)
+    (delete-char -1)
+    (let ((beg (point)))
+      (when (search-forward close nil t)
+        (delete-char -1)
+        (funcall fn beg (point))))))
+
+(defun my/markdown-view ()
+  "Show the current Markdown file in a read-only reading view.
+Pandoc rewraps the text to the window width and turns tables into grid
+tables with wrapped cells.  Inline code is colored without backticks,
+and links are buttons, relative to the original file."
+  (interactive)
+  (let* ((file (or buffer-file-name (user-error "Buffer is not visiting a file")))
+         (dir (file-name-directory file))
+         (width (max 60 (- (window-body-width) 2)))
+         (filter (make-temp-file "markdown-view" nil ".lua" my/markdown-view-lua))
+         (buf (get-buffer-create (format "*view %s*" (file-name-nondirectory file)))))
+    (with-current-buffer buf
+      (let ((inhibit-read-only t)
+            (coding-system-for-read 'utf-8)
+            urls)
+        (erase-buffer)
+        (unwind-protect
+            (unless (zerop (call-process
+                            "pandoc" nil t nil "-f" "gfm"
+                            "-t" "plain-simple_tables-multiline_tables-pipe_tables"
+                            (format "--columns=%d" width)
+                            "--lua-filter" filter file))
+              (error "pandoc failed: %s" (buffer-string)))
+          (delete-file filter))
+        (goto-char (point-max))
+        (when (search-backward "⁤" nil t)
+          (setq urls (split-string (buffer-substring (1+ (point)) (point-max)) "\n" t))
+          (delete-region (point) (point-max)))
+        (my/markdown-view--marks
+         "⁠" "⁡"
+         (lambda (beg end)
+           (add-face-text-property beg end 'link)
+           (make-text-button beg end 'my-url (or (pop urls) "")
+                             'action #'my/markdown-view--follow
+                             'help-echo (lambda (_w _o pos)
+                                          (get-text-property pos 'my-url)))))
+        (my/markdown-view--marks
+         "⁢" "⁣"
+         (lambda (beg end) (add-face-text-property beg end 'my/markdown-view-code)))
+        (my/markdown-view--marks
+         "‌" "‍"
+         (lambda (beg end) (add-face-text-property beg end 'italic)))
+        (goto-char (point-min))
+        (while (re-search-forward "^\\(#+\\) " nil t)
+          (let ((level (min 8 (length (match-string 1)))))
+            (replace-match "")
+            (add-face-text-property (point) (line-end-position)
+                                    (intern (format "outline-%d" level)))))
+        (my/markdown-view-mode)
+        (setq default-directory dir)
+        (goto-char (point-min))))
+    (pop-to-buffer buf)))
+
 (defun czm-diff-preview-setup ()
   "Set up diff buffer for use with preview-auto-mode."
   (my/maybe-set-preview-master-local)
