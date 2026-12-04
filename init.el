@@ -2114,7 +2114,7 @@ end
 "
   "Pandoc Lua filter used by `my/markdown-view'.")
 
-(defface my/markdown-view-code '((t :inherit font-lock-constant-face))
+(defface my/markdown-view-code '((t :inherit markdown-inline-code-face))
   "Face for inline code in `my/markdown-view-mode'.")
 
 (define-derived-mode my/markdown-view-mode special-mode "MD-View"
@@ -2151,6 +2151,7 @@ Pandoc rewraps the text to the window width and turns tables into grid
 tables with wrapped cells.  Inline code is colored without backticks,
 and links are buttons, relative to the original file."
   (interactive)
+  (require 'markdown-mode)              ; for `markdown-inline-code-face'
   (let* ((file (or buffer-file-name (user-error "Buffer is not visiting a file")))
          (dir (file-name-directory file))
          (width (max 60 (- (window-body-width) 2)))
