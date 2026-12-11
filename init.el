@@ -3258,7 +3258,9 @@ The value of `calc-language` is restored after BODY has been processed."
   (with-eval-after-load 'diff-mode
     (keymap-set diff-mode-map "C-c d" #'czm-vc-diff-dired-changed-files))
   (with-eval-after-load 'embark
-    (czm-vc-embark-setup)))
+    (czm-vc-embark-setup))
+  (with-eval-after-load 'diff-hl
+    (keymap-set diff-hl-command-map "C" #'czm-vc-diff-staged)))
 
 (use-package transient
   :ensure t
@@ -3366,6 +3368,7 @@ The value of `calc-language` is restored after BODY has been processed."
   ("H-D" . diff-hl-set-reference-rev-in-project)
   :config
   (keymap-set diff-hl-command-map "e" #'diff-hl-ediff-current-hunk)
+  (keymap-set diff-hl-command-map "=" #'diff-hl-diff-goto-hunk)
   (add-hook 'diff-hl-mode-hook #'my/diff-hl-mode-hook)
   (setopt diff-hl-goto-hunk-old-revisions t)
   (setopt diff-hl-show-staged-changes nil)
