@@ -2757,6 +2757,7 @@ Signal an error when `my-agent-shell-transcripts-dir' is unset."
   (:map project-prefix-map
         ("z x" . agent-shell-openai-start-codex)
         ("z c" . agent-shell-anthropic-start-claude-code)
+        ("z g" . agent-shell-antigravity-start-agent)
         ("z o" . agent-shell-opencode-start-agent))
   :init
   (with-eval-after-load 'project
@@ -2765,10 +2766,13 @@ Signal an error when `my-agent-shell-transcripts-dir' is unset."
     (add-to-list 'project-switch-commands
                  '(agent-shell-anthropic-start-claude-code "Claude"))
     (add-to-list 'project-switch-commands
-                 '(agent-shell-opencode-start-agent "OpenCode")))
+                 '(agent-shell-opencode-start-agent "OpenCode"))
+    (add-to-list 'project-switch-commands
+                 '(agent-shell-antigravity-start-agent "Antigravity")))
   :commands (agent-shell-openai-start-codex
              agent-shell-anthropic-start-claude-code
-             agent-shell-opencode-start-agent)
+             agent-shell-opencode-start-agent
+             agent-shell-antigravity-start-agent)
   :hook
   ((agent-shell-mode . abbrev-mode)
    (agent-shell-mode . my/agent-shell-mode-hook))
@@ -2784,17 +2788,16 @@ Signal an error when `my-agent-shell-transcripts-dir' is unset."
   (setopt agent-shell-openai-codex-environment
           (agent-shell-make-environment-variables
            "INITIAL_AGENT_MODE" "agent-full-access"
-           "GITHUB_MCP_PAT" (my/getenv "GITHUB_MCP_PAT")))
+           "GITHUB_MCP_PAT" (lambda () (my/getenv "GITHUB_MCP_PAT"))))
   (setopt agent-shell-opencode-authentication
           (agent-shell-opencode-make-authentication :none t))
-  (setopt agent-shell-opencode-default-model-id "assist/glm-5.3-flash-max")
+  (setopt agent-shell-opencode-default-model-id "labbot/glm-5.3-max")
   (setopt agent-shell-opencode-environment
-          (append
-           (when-let* ((key (my/getenv "ASSIST_API_KEY")))
-             (list (format "ASSIST_API_KEY=%s" key)))
-           (agent-shell-make-environment-variables
-            "OPENCODE_EXPERIMENTAL_OUTPUT_TOKEN_MAX" "128000"
-            :inherit-env t)))
+          (agent-shell-make-environment-variables
+           "ASSIST_API_KEY" (lambda () (my/getenv "ASSIST_API_KEY"))
+           "LABBOT_API_KEY" (lambda () (my/getenv "LABBOT_API_KEY"))
+           "OPENCODE_EXPERIMENTAL_OUTPUT_TOKEN_MAX" "128000"
+           :inherit-env t))
   (setopt agent-shell-transcript-file-path-function
           #'my/agent-shell-transcript-file-path-function)
   (setopt agent-shell-context-sources nil))
@@ -2830,7 +2833,6 @@ instead of toggling."
 (use-package agent-shell-math-renderer
   :ensure (:host github :repo "ultronozm/agent-shell-math-renderer"
                  :depth nil
-                 ;; Local agent-shell has the needed API but still advertises 0.57.3.
                  :main nil
                  :build (:not elpaca-build-compile)
                  :remotes ("origin"
