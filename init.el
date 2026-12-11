@@ -2652,10 +2652,27 @@ enters `lisp-interaction-mode' right after startup, so a bare
           whisper-model "base"
           whisper-language "en"
           whisper-translate nil
-          whisper-use-threads (/ (num-processors) 2))
+          whisper-use-threads (/ (num-processors) 2)
+          whisper-return-cursor 'end)
+  (defun my-whisper-double-space-sentences ()
+    "Use two spaces after sentence punctuation in Whisper output."
+    (repunctuate-sentences t))
+  (add-hook 'whisper-after-transcription-hook
+            #'my-whisper-double-space-sentences)
   ;; AVFoundation accepts device names directly, avoiding unstable indices.
   (when (eq system-type 'darwin)
     (setq whisper--ffmpeg-input-device ":MacBook Pro Microphone")))
+
+(use-package whisper-correct
+  :repo-scan
+  :ensure (:host github :repo "ultronozm/whisper-correct.el"
+                 :depth nil
+                 :inherit nil)
+  :defer t
+  :init
+  ;; Correct before the formatting hooks, such as double spacing above.
+  (add-hook 'whisper-after-transcription-hook
+            #'whisper-correct-transcription -10))
 
 (use-package-full content-quoter
   :repo-scan
