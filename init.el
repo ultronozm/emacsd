@@ -1374,6 +1374,7 @@ back to `exec-path-from-shell-getenv' from local buffers."
 
 (use-package vertico
   :ensure t
+  :hook (minibuffer-setup . vertico-repeat-save)
   :config (vertico-mode))
 
 (use-package marginalia
