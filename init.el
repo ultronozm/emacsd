@@ -3121,6 +3121,11 @@ instead of toggling."
   (c-set-style "llvm4")
   (set-fill-column 120))
 
+(with-eval-after-load 'find-file
+  (dolist (pair '(("\\.tex\\'" (".pdf"))
+                  ("\\.pdf\\'" (".tex"))))
+    (add-to-list 'cc-other-file-alist pair)))
+
 (use-package-full cc-mode
   :ensure nil
   :bind
