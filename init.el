@@ -2936,6 +2936,24 @@ instead of toggling."
   :config
   (agent-shell-desktop-mode 1))
 
+;;;; GRH workbook
+
+(use-package-full grh-workbook
+  :ensure nil
+  :load-path (lambda ()
+               (expand-file-name "grh-workbook/emacs"
+                                 (or (my-setting-string 'my-work-dir) "~/work/")))
+  :commands (grh-workbook grh-workbook-solutions-mode)
+  :hook (grh-workbook-grader-setup . czm-texlike-mode)
+  :custom
+  (grh-workbook-grader-config #'agent-shell-anthropic-make-claude-code-config)
+  :config
+  (keymap-set grh-workbook-solutions-mode-map "C-c h" grh-workbook-command-map)
+  (add-hook 'grh-workbook-solutions-mode-hook
+            (lambda ()
+              (czm-dynexp-paren-math-mode
+               (if grh-workbook-solutions-mode 1 -1)))))
+
 ;;;; codex CLI wrapper
 
 (defvar codex-exec-command-history nil
