@@ -53,7 +53,7 @@ LaTeX buffers enable =dynexp-mode= directly for its =SPC= and =TAB= keys.
 - [[https://github.com/ultronozm/czm-tex-ref.el][czm-tex-ref.el]] :: interface for LaTeX labels/citations
 - [[https://github.com/ultronozm/czm-tex-util.el][czm-tex-util.el]] :: utility functions for tex buffers
 - [[https://github.com/ultronozm/dynexp.el][dynexp.el]] :: snippets via abbrev-mode
-- [[https://github.com/ultronozm/preview-auto.el][preview-auto.el]] :: automatic previews in AUCTeX
+- [[https://github.com/ultronozm/preview-auto.el][preview-auto.el]] :: region selection and callbacks for AUCTeX automatic previews
 - [[https://github.com/ultronozm/preview-tailor.el][preview-tailor.el]] :: tailor AUCTeX preview scale to monitor/text scale
 - +[[https://github.com/ultronozm/spout.el][spout.el]]+ :: +speed keys for outline/foldout modes+ (subsumed by =repeat-mode=)
 - [[https://github.com/ultronozm/symtex.el][symtex.el]] :: evaluate SAGE code on parts of a TeX buffer

@@ -1968,7 +1968,7 @@ startup) from dragging flycheck and package-lint into startup."
 (defun my/pdf-annot-setup (_a)
   (LaTeX-mode)
   (my/maybe-set-preview-master-local)
-  (preview-auto-mode))
+  (my/preview-automatic-enable))
 
 (setq pdf-annot-edit-contents-setup-function #'my/pdf-annot-setup)
 
@@ -2067,7 +2067,7 @@ in all current and future PDF buffers."
       (org-refile nil nil rfloc))))
 
 (defun czm-org-preview-setup ()
-  "Set up org-mode buffer for use with preview-auto-mode."
+  "Set up org-mode buffer for automatic previews."
   (my/maybe-set-preview-master-local)
   (setq-local preview-tailor-local-multiplier 0.7))
 
@@ -2200,7 +2200,7 @@ and links are buttons, relative to the original file."
     (pop-to-buffer buf)))
 
 (defun czm-diff-preview-setup ()
-  "Set up diff buffer for use with preview-auto-mode."
+  "Set up diff buffer for automatic previews."
   (my/maybe-set-preview-master-local)
   (setq-local preview-tailor-local-multiplier 0.7))
 
@@ -3329,7 +3329,7 @@ The value of `calc-language` is restored after BODY has been processed."
   (setq fill-column 999999)
   (setq-local dynexp-math-delimiters 'paren)
   (my/maybe-set-preview-master-local)
-  (preview-auto-mode))
+  (my/preview-automatic-enable))
 
 (defun my/maybe-edit-indirect-setup ()
   (when (memq major-mode '(LaTeX-mode latex-mode))
@@ -3675,45 +3675,51 @@ Used in `repeat-mode'."
    '("latexmk -pvc -shell-escape -pdf -view=none -e "
      ("$pdflatex=q/pdflatex %O -synctex=1 -file-line-error -interaction=nonstopmode %S/"))))
 
-(defun my/preview-auto-mode-ensure-TeX-master (arg)
+(defun my/preview-automatic-enable ()
+  "Enable automatic previews using preview-auto's region policy."
+  (require 'preview-auto)
+  (when (bound-and-true-p preview-auto-mode)
+    (preview-auto-mode -1))
+  (when (and (bound-and-true-p TeX-master)
+             (not (derived-mode-p 'tex-mode)))
+    (my/maybe-set-preview-master-local))
+  (unless (or (derived-mode-p 'LaTeX-mode)
+              (and (boundp 'TeX-master)
+                   (stringp TeX-master)
+                   (file-exists-p TeX-master)))
+    (user-error "Not in a LaTeX buffer, and TeX-master not set to a file"))
+  (preview-auto-prepare-buffer)
+  (setq-local preview-automatic-region-function #'preview-auto-region
+              preview-automatic-preview-function #'preview-auto-preview-region)
+  (preview-automatic-mode 1))
+
+(defun my/preview-automatic-toggle (&optional clear)
+  "Toggle automatic previews, or disable and clear them with CLEAR."
   (interactive "P")
-  (if arg
+  (if (or clear (bound-and-true-p preview-automatic-mode))
       (progn
-        (preview-auto-mode -1)
-        (preview-clearout-buffer))
-    (when (bound-and-true-p TeX-master)
-      (my/maybe-set-preview-master-local))
-    (preview-auto-mode (if preview-auto-mode -1 1))))
+        (preview-automatic-mode -1)
+        (when (bound-and-true-p preview-auto-mode)
+          (preview-auto-mode -1))
+        (when clear (preview-clearout-buffer)))
+    (my/preview-automatic-enable)))
 
-(defun my/preview-automatic-toggle ()
-  "Toggle AUCTeX's `preview-automatic-mode' with preview-auto's region policy.
-Turns off `preview-auto-mode' in this buffer, since the two would
-compete for the same TeX process."
-  (interactive)
-  (if preview-automatic-mode
-      (preview-automatic-mode -1)
-    (when preview-auto-mode
-      (preview-auto-mode -1))
-    (when (and (bound-and-true-p TeX-master)
-               (not (derived-mode-p 'tex-mode)))
-      (my/maybe-set-preview-master-local))
-    (preview-auto-prepare-buffer)
-    (setq-local preview-automatic-region-function #'preview-auto-region
-                preview-automatic-preview-function #'preview-auto-preview-region)
-    (preview-automatic-mode 1)))
-
-(defun my/preview-auto-setup ()
-  "Run `preview-auto-setup', then bind \\`C-c C-p C-a' to the new mode."
-  (preview-auto-setup)
-  (keymap-set LaTeX-mode-map "C-c C-p C-a" #'my/preview-automatic-toggle))
+(defun my/preview-automatic-setup ()
+  "Bind the automatic preview command in LaTeX buffers."
+  (keymap-set LaTeX-mode-map "C-c C-p C-a" #'my/preview-automatic-toggle)
+  (easy-menu-add-item
+   nil '("Preview")
+   ["automatically" my/preview-automatic-toggle
+    :style toggle :selected preview-automatic-mode]
+   "(or toggle) at point"))
 
 (use-package-full preview-auto
   :repo-scan
   :ensure (:host github :repo "ultronozm/preview-auto.el" :depth nil)
   :after latex
-  :hook (LaTeX-mode . my/preview-auto-setup)
+  :hook (LaTeX-mode . my/preview-automatic-setup)
   :init
-  (keymap-global-set "H-r" #'my/preview-auto-mode-ensure-TeX-master)
+  (keymap-global-set "H-r" #'my/preview-automatic-toggle)
   :config
   (setopt preview-LaTeX-command-replacements
           '(preview-LaTeX-disable-pdfoutput))
@@ -3724,7 +3730,7 @@ compete for the same TeX process."
           preview-keep-stale-images t)
   (setopt preview-auto-chars-above 1200)
   (setopt preview-auto-chars-below 1800)
-  (setopt preview-auto-interval 0.3))
+  (setopt preview-automatic-delay 0.1))
 
 (use-package-full buframe
   :defer t)
