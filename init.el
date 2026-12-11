@@ -2528,6 +2528,7 @@ enters `lisp-interaction-mode' right after startup, so a bare
   :defer 3
   :ensure (:host github
                  :repo "ultronozm/copilot.el"
+                 :branch "working"
                  :files ("*.el" "dist")
                  :depth nil
                  :remotes ("origin" ("upstream" :repo "copilot-emacs/copilot.el")))
@@ -2832,6 +2833,7 @@ instead of toggling."
 
 (use-package agent-shell-math-renderer
   :ensure (:host github :repo "ultronozm/agent-shell-math-renderer"
+                 :branch "working"
                  :depth nil
                  :main nil
                  :build (:not elpaca-build-compile)
@@ -2849,6 +2851,7 @@ instead of toggling."
 (use-package agent-shell-preview-auto
   :repo-scan
   :ensure (:host github :repo "ultronozm/agent-shell-preview-auto.el"
+                 :branch "working"
                  :depth nil
                  :inherit nil)  
   :after agent-shell
