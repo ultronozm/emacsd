@@ -3655,6 +3655,38 @@ Used in `repeat-mode'."
   :hook ((LaTeX-mode . dynexp-mode)
          (LaTeX-mode . dynexp-latex-setup)))
 
+(define-abbrev-table 'czm-dynexp-paren-math-mode-abbrev-table
+  '(("bdp" "" dynexp-display-math :system t)))
+
+(defvar-local czm-dynexp-paren-math--saved-delimiters nil
+  "Local state of `dynexp-math-delimiters' before enabling the mode.
+A list (LOCALP VALUE), or nil when nothing is saved.")
+
+(define-minor-mode czm-dynexp-paren-math-mode
+  "Use `\\[ ... \\]' and `\\( ... \\)' math delimiters with dynexp.
+The abbrev bdp expands to `\\[ ... \\]', and inline math uses
+`\\( ... \\)' rather than `$ ... $'.  Disabling the mode restores the
+previous value of `dynexp-math-delimiters'."
+  :lighter " \\(\\)"
+  (if czm-dynexp-paren-math-mode
+      (progn
+        (require 'dynexp)
+        (unless czm-dynexp-paren-math--saved-delimiters
+          (setq czm-dynexp-paren-math--saved-delimiters
+                (list (local-variable-p 'dynexp-math-delimiters)
+                      dynexp-math-delimiters)))
+        (setq-local dynexp-math-delimiters 'paren))
+    (when czm-dynexp-paren-math--saved-delimiters
+      (pcase-let ((`(,localp ,value)
+                   czm-dynexp-paren-math--saved-delimiters))
+        (if localp
+            (setq-local dynexp-math-delimiters value)
+          (kill-local-variable 'dynexp-math-delimiters)))
+      (setq czm-dynexp-paren-math--saved-delimiters nil))))
+
+(setf (alist-get 'czm-dynexp-paren-math-mode abbrev-minor-mode-table-alist)
+      czm-dynexp-paren-math-mode-abbrev-table)
+
 (use-package-full czm-tex-edit
   :commands (czm-tex-edit-toggle-numbered
              czm-tex-edit-toggle-align
