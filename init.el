@@ -2979,6 +2979,29 @@ instead of toggling."
       (set-marker (process-mark proc) (point)))
     (pop-to-buffer buffer)))
 
+;;; google chat
+
+(use-package-full circe
+  ;; Only its protocol-independent LUI and tracking libraries are loaded.
+  :ensure (:host github :repo "emacs-circe/circe" :depth 1)
+  :defer t)
+
+(use-package-full oauth2
+  :ensure (:repo "https://git.savannah.gnu.org/git/emacs/elpa.git"
+                 :branch "externals/oauth2" :depth 1)
+  :defer t)
+
+(use-package-full googlechat
+  :repo-scan
+  :ensure (:host github :repo "ultronozm/googlechat.el"
+                 :depth nil
+                 :inherit nil)
+  :bind ("C-z j" . googlechat-attention-jump)
+  :custom
+  (googlechat-download-action 'visit-directory)
+  :config
+  (googlechat-attention-mode 1))
+
 ;;; matrix
 
 (use-package-full ement

@@ -117,6 +117,11 @@
                  :inherit t :depth treeless :pin t :ref
                  "c99911b08831c26179145686b4beffa96f1f8a68" :id cape
                  :type git))
+ (circe :source "elpaca-menu-lock-file" :recipe
+        (:package "circe" :repo "emacs-circe/circe" :fetcher github
+                  :source "MELPA" :id circe :host github :depth 1
+                  :type git :protocol https :inherit t :ref
+                  "50ac3bc96a0db359a877162a1033b41ba0d01bb8"))
  (closql :source "elpaca-menu-lock-file" :recipe
          (:package "closql" :fetcher github :repo "magit/closql"
                    :files
@@ -617,6 +622,14 @@
                              :ref
                              "104acd8879528b8115589f35f1bbcbe231ad732f"
                              :id nerd-icons-dired :type git))
+ (oauth2 :source "elpaca-menu-lock-file" :recipe
+         (:package "oauth2" :repo
+                   "https://git.savannah.gnu.org/git/emacs/elpa.git"
+                   :host gnu :files ("*" (:exclude ".git"))
+                   :source "GNU ELPA" :id oauth2
+                   :branch "externals/oauth2" :depth 1 :type git
+                   :protocol https :inherit t :ref
+                   "9697975d6c2d721dfe9733f103eb4e5a6f491ad9"))
  (orderless :source "elpaca-menu-lock-file" :recipe
             (:package "orderless" :repo "oantolin/orderless" :fetcher
                       github :files
