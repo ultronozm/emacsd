@@ -2470,7 +2470,7 @@ its component modes to their previous states."
   (:map rmail-mode-map
         ("S" . czm-mail-refile-and-store-link))
   (:map message-mode-map
-        ("TAB" . czm-mail-message-tab)
+        ("TAB" . message-tab)
         ("C-c C-a" . czm-mail-insert-diff-as-attachment)
         ("C-c RET a" . czm-mail-attach-buffer-or-file)
         ("C-c C-f C-z" . czm-mail-message-insert-debbugs-cc))
