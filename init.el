@@ -1667,9 +1667,8 @@ When `switch-to-buffer-obey-display-actions' is non-nil,
   :defer 1
   :ensure (:host github :repo "ultronozm/emacs-src-redirect.el" :depth nil
                  :inherit nil)
-  :custom
-  (emacs-src-redirect-lisp-dir "~/work/emacs/lisp")
   :config
+  (setopt emacs-src-redirect-lisp-dir "~/work/emacs.worktrees/working/lisp")
   (emacs-src-redirect-mode))
 
 (defun czm-xref-restrict-to-project-advice (orig-fun &rest args)
