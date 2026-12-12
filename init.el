@@ -1171,7 +1171,6 @@ the *elpaca-log* buffer for the underlying build error."
             "ASSIST_API_KEY"
             "GEMINI_KEY"
             "DEEPSEEK_KEY"
-            "GITHUB_MCP_PAT"
             "TWITCH_OAUTH_TOKEN"))
   :config
   (exec-path-from-shell-initialize)
@@ -2788,8 +2787,7 @@ Signal an error when `my-agent-shell-transcripts-dir' is unset."
           "agent-full-access")
   (setopt agent-shell-openai-codex-environment
           (agent-shell-make-environment-variables
-           "INITIAL_AGENT_MODE" "agent-full-access"
-           "GITHUB_MCP_PAT" (lambda () (my/getenv "GITHUB_MCP_PAT"))))
+           "INITIAL_AGENT_MODE" "agent-full-access"))
   (setopt agent-shell-opencode-authentication
           (agent-shell-opencode-make-authentication :none t))
   (setopt agent-shell-opencode-default-model-id "labbot/glm-5.3-max")
