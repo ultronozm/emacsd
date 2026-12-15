@@ -2937,23 +2937,28 @@ instead of toggling."
   :config
   (agent-shell-desktop-mode 1))
 
-;;;; GRH workbook
+;;;; Exercise workbooks (GRH, ERH)
 
-(use-package-full grh-workbook
+(use-package-full tex-site-workbook
   :ensure nil
   :load-path (lambda ()
-               (expand-file-name "grh-workbook/emacs"
+               (expand-file-name "tex-site/emacs"
                                  (or (my-setting-string 'my-work-dir) "~/work/")))
-  :commands (grh-workbook grh-workbook-solutions-mode)
-  :hook (grh-workbook-grader-setup . czm-texlike-mode)
+  :commands (tex-site-workbook tex-site-workbook-solutions-mode)
+  :hook (tex-site-workbook-grader-setup . czm-texlike-mode)
   :custom
-  (grh-workbook-grader-config #'agent-shell-anthropic-make-claude-code-config)
+  (tex-site-workbook-directories
+   (let ((work (or (my-setting-string 'my-work-dir) "~/work/")))
+     (mapcar (lambda (name) (expand-file-name name work))
+             '("grh-workbook/" "erh-workbook/"))))
+  (tex-site-workbook-grader-config #'agent-shell-anthropic-make-claude-code-config)
   :config
-  (keymap-set grh-workbook-solutions-mode-map "C-c h" grh-workbook-command-map)
-  (add-hook 'grh-workbook-solutions-mode-hook
+  (keymap-set tex-site-workbook-solutions-mode-map "C-c h"
+              tex-site-workbook-command-map)
+  (add-hook 'tex-site-workbook-solutions-mode-hook
             (lambda ()
               (czm-dynexp-paren-math-mode
-               (if grh-workbook-solutions-mode 1 -1)))))
+               (if tex-site-workbook-solutions-mode 1 -1)))))
 
 ;;;; codex CLI wrapper
 
