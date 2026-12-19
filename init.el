@@ -1962,6 +1962,7 @@ startup) from dragging flycheck and package-lint into startup."
   (pdf-tools-install :no-query)
   (require 'pdf-occur)
   (add-hook 'pdf-view-mode-hook #'pdf-view-single-page-mode)
+  (remove-hook 'pdf-view-mode-hook #'pdf-view-single-page-mode)
   )
 
 (defun my/pdf-annot-setup (_a)
