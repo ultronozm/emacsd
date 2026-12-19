@@ -3616,6 +3616,12 @@ Used in `repeat-mode'."
   "Fold a braced \\mathrm ARGUMENT, but leave unbraced uses alone."
   (or argument 'abort))
 
+(defun czm-tex-fold-format-frame (_env args)
+  "Show the Beamer frame title from ARGS when present."
+  (if (car args)
+      (concat "↴ " (car args))
+    "↴"))
+
 (defun czm-setup-and-activate-tex-fold ()
   (require 'czm-pythontex)
   (require 'czm-tex-jump)
@@ -3648,6 +3654,7 @@ Used in `repeat-mode'."
   (dolist (item `(((my-TeX-fold-mathrm . (0 . 1)) ("mathrm"))))
     (add-to-list 'TeX-fold-macro-spec-list item))
   (dolist (item `((("🌅" . "🌇") ("document"))
+                  ((czm-tex-fold-format-frame . "↲") ("frame"))
                   (("⚡" . "⚡") ("minted" "minted*"))
                   ((czm-tex-fold-format-pythontex-environment . "⚡")
                    ,czm-tex-pythontex-environments)
